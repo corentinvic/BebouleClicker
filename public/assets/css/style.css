@@ -1,5 +1,19 @@
+@font-face {
+    font-family: 'easvhs';
+    src: url('../fonts/easvhs.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+  
+  body {
+    font-family: 'easvhs', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+
+  /* ############# Fenetres pop-up #################  */
 .modal {
-  display: none; /* 🔹 important : caché au départ */
+  display: none; /* ça le cache au début */
   position: fixed;
   z-index: 1000;
   inset: 0;
@@ -19,10 +33,14 @@
 }
 
 .close {
-  float: right;
-  font-size: 28px;
-  font-weight: bold;
-  cursor: pointer;
+    float: right;
+    font-size: 12vh;
+    font-weight: bold;
+    cursor: pointer;
+    height: 12vh;
+    line-height: 12vh;
+    vertical-align: middle;
+    text-align: center;
 }
 
 /* #############   Shop    ################## */
@@ -44,12 +62,19 @@
     align-items: center;
     padding-left: 1em;
     padding-right: 1em;
+    height: 16vh;
 }
 
 .shopHeader #shopIconText{
     display: flex;
     flex-direction: row;
     align-items: center;
+    font-size: 9vh;
+}
+
+.shopHeader img{
+    height: 10vh;
+    margin: 2vh;
 }
 
 .shopHeader .shopCoinCounter{
@@ -57,4 +82,7 @@
     padding: 0 0.4em 0 1em;
     text-align: right;
     border-radius: 10px;
+    font-size: 6vh;
 }
+
+

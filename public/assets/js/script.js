@@ -14,9 +14,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     window.addEventListener("click", (e) => {
-    if (e.target === shopModal) {
-        shopModal.style.display = "none";
-        document.body.style.overflow = "";
-    }
+        if (e.target === shopModal) {
+            shopModal.style.display = "none";
+            document.body.style.overflow = "";
+        }
     });
 });
