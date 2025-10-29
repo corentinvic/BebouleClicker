@@ -8,8 +8,45 @@
     <title>Beboule Clicker v12</title>
   </head>
   <body>
-    <button id="shopBtn">Shop</button>
+    <header>
+      <div id="headerIconText">
+        <img src="assets/images/beboule.png" alt="Beboule le trobo">
+        <p>Beboule Clicker v12</p>
+      </div>
+    </header>
+    <main>
+      <div class="background">
 
-    <?php include "./shop.php"; ?>
+      </div>
+      <div class="middleground">
+
+        <button id="settingsBtn"></button>
+
+        <div id="shop-game">
+          <button id="shopBtn">
+            <img class="shopIcon" src="assets/images/shop-icon.png" alt="shopIcon">
+            <p>SHOP</p>
+          </button>
+          <?php include "./shop.php"; ?>
+
+          <button id="gameBtn">
+            <img class="gameIcon" src="assets/images/game-icon.png" alt="gameIcon">
+            <p>MINI-JEUX</p>
+          </button>
+          <?php include "./minigame.php"; ?>
+        </div>
+
+        <button id="clickableBeboule"></button>
+        <ul id="compteurs">
+          <li id="cptPeluches">nb peluches : <?= "12"; ?></li>  <!-- il faudra remplacer par les données dans la bdd -->
+          <li id="cptNivPrestige">niveau Prestige : 0</li>
+          <li id="cptNivMefiance">niveau Méfiance : 0</li>
+        </ul>
+
+      </div>
+      <div class="foreground">
+
+      </div>
+    </main>
   </body>
 </html>

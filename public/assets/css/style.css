@@ -1,17 +1,126 @@
 @font-face {
     font-family: 'easvhs';
-    src: url('../fonts/easvhs.ttf') format('truetype');
+    src: url('../fonts/Ode\ to\ Idle\ Gaming.otf') format('truetype');
     font-weight: normal;
     font-style: normal;
     font-display: swap;
-  }
-  
-  body {
+}
+
+* {
     font-family: 'easvhs', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  }
+}
+  
+body {
+    margin: 0px;
+}
+
+header {
+    background-color: #aae5a4;
+}
+
+header img{
+    height: 16vh;
+}
+
+#headerIconText{
+    display: flex;
+    align-items: center;
+    font-size: 6vh;
+}
+
+main{
+    position: relative;
+    overflow: hidden;
+    height: 77vh;
+    width: 99vw;
+}
+
+.background{
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.foreground {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    z-index: 3; 
+    pointer-events: none;
+}
+
+.middleground {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    z-index: 2; 
+    display: grid;
+    grid-template-columns: 3fr 3fr 3fr 1fr;
+    grid-template-rows: 1fr 6fr 1fr;
+    padding-right: 5vw;
+}
+
+#settingsBtn {
+    grid-area: -4 / -2 / -3 / -1;
+    border: none;
+    background: url('../images/settings-icon.png') no-repeat center/contain;
+    background-color: #D9D9D9;
+    cursor: pointer;
+    border-radius: 23px;
+    width: 10vh;
+    height: 10vh;
+    justify-self: right;
+    margin-top: 2vh;
+}
+
+#shop-game {
+    grid-area: -2 / -3 / -1 / -1;
+    display: flex;
+    gap: 2vw;
+    justify-content: right;
+}
+
+#shopBtn, #gameBtn{
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    border: none;
+    cursor: pointer;
+    max-width: 23%;
+    padding: 1vh;
+}
+
+#clickableBeboule {
+    grid-area: -4 / -4 / -2 / -3;
+    border: none;
+    background: url('../images/beboule.png') no-repeat center/contain;
+    cursor: pointer;
+}
+
+/* ############## Compteurs ################## */
+ul#compteurs{
+    display: flex;
+    gap: 10px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    list-style: none;
+    width: fit-content;
+    grid-area: -4 / -3 / -3 / -2;
+    justify-self: right;
+}
+
+ul#compteurs li{
+    background-color: #aae5a4;
+    border-radius: 10px;
+    width: 100%;
+    text-align: right;
+}
+      
 
 
-  /* ############# Fenetres pop-up #################  */
+/* ############# Fenetres pop-up #################  */
 .modal {
   display: none; /* ça le cache au début */
   position: fixed;
@@ -26,7 +135,7 @@
     margin-top: 3em;
     padding: 20px;
     border-radius: 10px;
-    height: 75%;
+    height: 83vh;
     width: 80%;
     max-width: 100%;
     text-align: center;
@@ -44,6 +153,10 @@
 }
 
 /* #############   Shop    ################## */
+
+.shopIcon, .gameIcon{
+    max-height: 10vh;
+    max-width: 91%;}
 
 #shopModal .modal-content{
     background-color: #BDB175;
@@ -78,11 +191,10 @@
 }
 
 .shopHeader .shopCoinCounter{
+    margin-left: 20vw;
     background-color: rgba(0,0,0,0.3);
     padding: 0 0.4em 0 1em;
     text-align: right;
     border-radius: 10px;
     font-size: 6vh;
 }
-
-

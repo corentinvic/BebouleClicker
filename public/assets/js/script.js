@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
+    //############## Ouverture/fermeture du shop ##############
     const shopModal = document.getElementById("shopModal");
     const shopBtn = document.getElementById("shopBtn");
     const closeBtn = document.querySelector(".close");
@@ -19,4 +20,18 @@ document.addEventListener("DOMContentLoaded", () => {
             document.body.style.overflow = "";
         }
     });
+
+    //############# Clic sur beboule ############
+    const clickableBeboule = document.getElementById("clickableBeboule");
+    const cptPeluches = document.getElementById("cptPeluches");
+    let counter = parseInt(cptPeluches.textContent.split(":")[1]);
+    if(isNaN(counter)){ //securite si y'a du texte autre que des nombres dans le compteur
+        counter = 0;
+    }
+
+    clickableBeboule.addEventListener("click", () => {
+        counter++;
+        cptPeluches.textContent = "nb peluches : " + counter;
+    });
+
 });
