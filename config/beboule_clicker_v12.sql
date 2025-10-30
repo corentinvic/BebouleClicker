@@ -1,0 +1,80 @@
+DROP TABLE IF EXISTS Joueur_Amelioration;
+DROP TABLE IF EXISTS Joueur_ressources;
+DROP TABLE IF EXISTS Cosmetique_joueur;
+DROP TABLE IF EXISTS Joueur_Tag;
+DROP TABLE IF EXISTS Joueur;
+DROP TABLE IF EXISTS Amelioration;
+DROP TABLE IF EXISTS Ressources;
+DROP TABLE IF EXISTS Cosmetique;
+DROP TABLE IF EXISTS Tag;
+
+
+CREATE TABLE IF NOT EXISTS Joueur(
+    ID_Joueur INT PRIMARY KEY,
+    Pseudo VARCHAR(12) UNIQUE NOT NULL,
+    Mail VARCHAR(255) UNIQUE NOT NULL,
+    Mdp_hash VARCHAR(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4; 
+
+CREATE TABLE IF NOT EXISTS Amelioration(
+    ID_Amelioration INT PRIMARY KEY,
+    nom_amelioration VARCHAR(255) UNIQUE NOT NULL,
+    Description TEXT,
+    Type VARCHAR(10),
+    Valeur_effet INT DEFAULT(0),
+    Cout_base INT DEFAULT(100),
+    Cout_mult INT DEFAULT(2),
+    CONSTRAINT CHK_Type CHECK (lower(type) IN ('normal','prestige','mefiance'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS Joueur_Amelioration (
+  ID_Joueur INT NOT NULL,
+  ID_Amelioration INT NOT NULL,
+  Niveau_amelioration INT DEFAULT 0,
+  PRIMARY KEY (ID_Joueur, ID_Amelioration),
+  CONSTRAINT FK_Joueur_Joueur_Amelioration FOREIGN KEY (ID_Joueur) REFERENCES Joueur(ID_Joueur),
+  CONSTRAINT FK_Amelioration_Joueur_Amelioration FOREIGN KEY (ID_Amelioration) REFERENCES Amelioration(ID_Amelioration)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+CREATE TABLE IF NOT EXISTS Ressources(
+    ID_Ressource INT PRIMARY KEY,
+    Nom_ressource VARCHAR(255) UNIQUE NOT NULL,
+    Description TEXT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS Joueur_ressources(
+    ID_Joueur INT,
+    ID_Ressource INT,
+    Quantite INT NOT NULL DEFAULT(0),
+    CONSTRAINT PK_Joueur_ressources PRIMARY KEY(ID_Joueur,ID_Ressource),
+    CONSTRAINT FK_Joueur_Joueur_ressources FOREIGN KEY (ID_Joueur) REFERENCES Joueur(ID_Joueur),
+    CONSTRAINT FK_Ressource_Joueur_ressources FOREIGN KEY (ID_Ressource) REFERENCES Ressources(ID_Ressource)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS Cosmetique(
+    ID_Cosmetique INT PRIMARY KEY,
+    Nom_Cosmetique VARCHAR(255),
+    Description TEXT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS Cosmetique_joueur(
+    ID_Joueur INT,
+    ID_Cosmetique INT,
+    CONSTRAINT PK_Cosmetique_joueur PRIMARY KEY(ID_Joueur,ID_Cosmetique),
+    CONSTRAINT FK_Joueur_Joueur_Cosmetique FOREIGN KEY (ID_Joueur) REFERENCES Joueur(ID_Joueur),
+    CONSTRAINT FK_Cosmetique_Joueur_Cosmetique FOREIGN KEY (ID_Cosmetique) REFERENCES Cosmetique(ID_Cosmetique)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS Tag(
+	ID_Tag INT PRIMARY KEY,
+	Nom_Tag VARCHAR(50)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS Joueur_Tag(
+	ID_Joueur INT,
+	ID_Tag INT,
+	CONSTRAINT PK_Cosmetique_joueur PRIMARY KEY(ID_Joueur,ID_Tag),
+	CONSTRAINT FK_Joueur_Joueur_Tag FOREIGN KEY (ID_Joueur) REFERENCES Joueur(ID_Joueur),
+	CONSTRAINT FK_Tag_Joueur_Tag FOREIGN KEY (ID_Tag) REFERENCES Tag(ID_Tag)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

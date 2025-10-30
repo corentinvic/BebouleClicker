@@ -21,6 +21,7 @@
       <div class="middleground">
 
         <button id="settingsBtn"></button>
+        <?php include "./settings.php"; ?>
 
         <div id="shop-game">
           <button id="shopBtn">
@@ -29,8 +30,8 @@
           </button>
           <?php include "./shop.php"; ?>
 
-          <button id="gameBtn">
-            <img class="gameIcon" src="assets/images/game-icon.png" alt="gameIcon">
+          <button id="miniGamesBtn">
+            <img class="miniGamesIcon" src="assets/images/miniGames-icon.png" alt="miniGamesIcon">
             <p>MINI-JEUX</p>
           </button>
           <?php include "./minigame.php"; ?>

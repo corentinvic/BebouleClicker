@@ -1,23 +1,55 @@
 document.addEventListener("DOMContentLoaded", () => {
-    //############## Ouverture/fermeture du shop ##############
+    //############## Ouverture du shop ##############
     const shopModal = document.getElementById("shopModal");
     const shopBtn = document.getElementById("shopBtn");
-    const closeBtn = document.querySelector(".close");
 
     shopBtn.addEventListener("click", () => {
         shopModal.style.display = "block";
         document.body.style.overflow = "hidden"; // empêche le scroll arrière-plan
     });
 
-    closeBtn.addEventListener("click", () => {
-        shopModal.style.display = "none";
-        document.body.style.overflow = ""; // restaure le scroll
+    //############# Ouverture des mini-jeux ################
+    const miniGamesModal = document.getElementById("miniGamesModal");
+    const miniGamesBtn = document.getElementById("miniGamesBtn");
+
+    miniGamesBtn.addEventListener("click", () => {
+        miniGamesModal.style.display = "block";
+        document.body.style.overflow = "hidden"; // empêche le scroll arrière-plan
     });
 
+    //############# Ouverture/fermeture des paramètres ################
+    const settingsModal = document.getElementById("settingsModal");
+    const settingsBtn = document.getElementById("settingsBtn");
+
+    settingsBtn.addEventListener("click", () => {
+        settingsModal.style.display = "block";
+    });
+
+    //############ Fermeture des fenêtres pop-up ##############
+    function closeAllPopUps(){
+        shopModal.style.display = "none";
+        shopBtn.blur(); //pour enlever le focus sur le bouton
+        miniGamesModal.style.display = "none";
+        miniGamesBtn.blur();
+        settingsModal.style.display = "none";
+        settingsBtn.blur();
+        document.body.style.overflow = "";
+    }
+
+    document.querySelectorAll(".close").forEach(btn => {
+        btn.addEventListener("click", closeAllPopUps);
+      });
+      
+
     window.addEventListener("click", (e) => {
-        if (e.target === shopModal) {
-            shopModal.style.display = "none";
-            document.body.style.overflow = "";
+        if (e.target === shopModal || e.target === miniGamesModal) {
+            closeAllPopUps();
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if(e.key === "Escape"){
+            closeAllPopUps();
         }
     });
 
@@ -34,4 +66,33 @@ document.addEventListener("DOMContentLoaded", () => {
         cptPeluches.textContent = "nb peluches : " + counter;
     });
 
+
+    //############# Espace ou entrée pour incrémenter ###################
+    let spacePressed = false;
+    document.addEventListener("keydown", e => {
+    if (e.key === " "  && !spacePressed) {
+        spacePressed = true;
+        counter++;
+        cptPeluches.textContent = "nb peluches : " + counter;
+    }
+    });
+    document.addEventListener("keyup", e => {
+    if (e.key === " ") {
+        spacePressed = false;
+    }
+    });
+
+    let enterPressed = false;
+    document.addEventListener("keydown", e => {
+    if (e.key === "Enter"  && !enterPressed) {
+        enterPressed = true;
+        counter++;
+        cptPeluches.textContent = "nb peluches : " + counter;
+    }
+    });
+    document.addEventListener("keyup", e => {
+    if (e.key === "Enter") {
+        enterPressed = false;
+    }
+    });
 });
