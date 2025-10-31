@@ -64,6 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
     clickableBeboule.addEventListener("click", () => {
         counter++;
         cptPeluches.textContent = "nb peluches : " + counter;
+        clickableBeboule.blur();
     });
 
 

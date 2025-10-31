@@ -15,6 +15,9 @@ body {
 }
 
 header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
     background-color: #aae5a4;
 }
 
@@ -28,6 +31,34 @@ header img{
     font-size: 6vh;
 }
 
+#headerBtns{
+    width: 24vw;
+    display: flex;
+    align-items: center;
+    gap: 3vw;
+    margin-right: 3vw;
+}
+
+header button{
+    border: none;
+    height: 11vh;
+    width: -webkit-fill-available;
+    cursor: pointer;
+}
+
+#headerBtns #achievementsBtn{
+    background: url('../images/achievements-icon.png') no-repeat center/contain;
+}
+
+#headerBtns #rankingBtn{
+    background: url('../images/ranking-icon.png') no-repeat center/contain;
+}
+
+#headerBtns #profilBtn{
+    background: url('../images/default-pfp-icon.png') no-repeat center/contain;
+}
+
+/* ################# Main ################# */
 main{
     position: relative;
     overflow: hidden;
@@ -60,19 +91,6 @@ main{
     grid-template-columns: 3fr 3fr 3fr 1fr;
     grid-template-rows: 1fr 6fr 1fr;
     padding-right: 5vw;
-}
-
-#settingsBtn {
-    grid-area: -4 / -2 / -3 / -1;
-    border: none;
-    background: url('../images/settings-icon.png') no-repeat center/contain;
-    background-color: #D9D9D9;
-    cursor: pointer;
-    border-radius: 23px;
-    width: 10vh;
-    height: 10vh;
-    justify-self: right;
-    margin-top: 2vh;
 }
 
 #shop-game {
@@ -200,8 +218,31 @@ ul#compteurs li{
 }
 
 /* #############   Settings   ################## */
+#settings {
+    position: relative;    
+    grid-area: -4 / -2 / -3 / -1;
+    justify-self: right;
+    width: 10vh;
+    height: 10vh;
+    margin-top: 2vh;
+}
+
+#settingsBtn {
+    position: absolute;
+    border: none;
+    background: url('../images/settings-icon.png') no-repeat center/contain;
+    background-color: #D9D9D9;
+    cursor: pointer;
+    border-radius: 23px;
+    width: -webkit-fill-available;
+    height: -webkit-fill-available;
+}
+
 #settingsModal {
     background: none;
+    position: absolute;
+    top: 0;
+    left: 0;
 }
 
 #settingsModal .modal-content {
@@ -209,11 +250,15 @@ ul#compteurs li{
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 3.5vw;
+    width: auto;
     height: fit-content;
+    margin: 0;
+    padding: 0;
+    border-radius: 23px;
 }
 
 #settingsModal img {
+    display: block;
     width: 10vh;
     height: 10vh;
 }
@@ -223,4 +268,9 @@ ul#compteurs li{
     background-color: #D9D9D9;
     cursor: pointer;
     border-radius: 23px;
+    padding: 0;
+}
+
+#settingsModal button.close {
+    height: auto;
 }
