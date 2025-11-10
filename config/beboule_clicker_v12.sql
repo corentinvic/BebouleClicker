@@ -78,3 +78,73 @@ CREATE TABLE IF NOT EXISTS Joueur_Tag(
 	CONSTRAINT FK_Joueur_Joueur_Tag FOREIGN KEY (ID_Joueur) REFERENCES Joueur(ID_Joueur),
 	CONSTRAINT FK_Tag_Joueur_Tag FOREIGN KEY (ID_Tag) REFERENCES Tag(ID_Tag)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- ===========================
+-- INSERTS : Jeu de données
+-- ===========================
+
+-- Joueurs
+INSERT INTO Joueur (ID_Joueur, Pseudo, Mail, Mdp_hash)
+VALUES
+(1, 'Noah12', 'noah@example.com', 'hash123'),
+(2, 'LunaDev', 'luna@example.com', 'hash456'),
+(3, 'PixelMan', 'pixel@example.com', 'hash789');
+
+-- Améliorations
+INSERT INTO Amelioration (ID_Amelioration, nom_amelioration, Description, Type, Valeur_effet, Cout_base, Cout_mult)
+VALUES
+(1, 'Vitesse', 'Augmente la vitesse de production', 'normal', 10, 100, 2),
+(2, 'Prestige', 'Bonus global après reset', 'prestige', 5, 500, 3),
+(3, 'Méfiance', 'Réduit les pertes aléatoires', 'mefiance', 15, 300, 2);
+
+-- Joueur_Amelioration
+INSERT INTO Joueur_Amelioration (ID_Joueur, ID_Amelioration, Niveau_amelioration)
+VALUES
+(1, 1, 3),
+(1, 2, 1),
+(2, 1, 2),
+(3, 3, 1);
+
+-- Ressources
+INSERT INTO Ressources (ID_Ressource, Nom_ressource, Description)
+VALUES
+(1, 'Or', 'Monnaie principale du jeu'),
+(2, 'Diamant', 'Ressource rare'),
+(3, 'Bois', 'Ressource de base');
+
+-- Joueur_ressources
+INSERT INTO Joueur_ressources (ID_Joueur, ID_Ressource, Quantite)
+VALUES
+(1, 1, 500),
+(1, 2, 20),
+(2, 3, 200),
+(3, 1, 150);
+
+-- Cosmétiques
+INSERT INTO Cosmetique (ID_Cosmetique, Nom_Cosmetique, Description)
+VALUES
+(1, 'Chapeau doré', 'Un chapeau pour les riches'),
+(2, 'Cape sombre', 'Cape mystérieuse'),
+(3, 'Lunettes pixel', 'Look geek assuré');
+
+-- Cosmetique_joueur
+INSERT INTO Cosmetique_joueur (ID_Joueur, ID_Cosmetique)
+VALUES
+(1, 1),
+(2, 2),
+(3, 3);
+
+-- Tags
+INSERT INTO Tag (ID_Tag, Nom_Tag)
+VALUES
+(1, 'VIP'),
+(2, 'Ancien'),
+(3, 'TryHard');
+
+-- Joueur_Tag
+INSERT INTO Joueur_Tag (ID_Joueur, ID_Tag)
+VALUES
+(1, 1),
+(2, 3),
+(3, 2);
