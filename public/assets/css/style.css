@@ -1,4 +1,4 @@
-@font-face {
+/* @font-face {
     font-family: 'easvhs';
     src: url('../fonts/Ode\ to\ Idle\ Gaming.otf') format('truetype');
     font-weight: normal;
@@ -8,7 +8,7 @@
 
 * {
     font-family: 'easvhs', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
+} */
   
 body {
     margin: 0px;
@@ -47,15 +47,15 @@ header button{
 }
 
 #headerBtns #achievementsBtn{
-    background: url('../images/achievements-icon.png') no-repeat center/contain;
+    background: url('../images/icons/achievements-icon.png') no-repeat center/contain;
 }
 
 #headerBtns #rankingBtn{
-    background: url('../images/ranking-icon.png') no-repeat center/contain;
+    background: url('../images/icons/ranking-icon.png') no-repeat center/contain;
 }
 
 #headerBtns #profilBtn{
-    background: url('../images/default-pfp-icon.png') no-repeat center/contain;
+    background: url('../images/icons/default-pfp-icon.png') no-repeat center/contain;
 }
 
 /* ################# Main ################# */
@@ -112,7 +112,7 @@ main{
 #clickableBeboule {
     grid-area: -4 / -4 / -2 / -3;
     border: none;
-    background: url('../images/beboule.png') no-repeat center/contain;
+    background: url('../images/icons/beboule.png') no-repeat center/contain;
     cursor: pointer;
 }
 
@@ -230,7 +230,7 @@ ul#compteurs li{
 #settingsBtn {
     position: absolute;
     border: none;
-    background: url('../images/settings-icon.png') no-repeat center/contain;
+    background: url('../images/icons/settings-icon.png') no-repeat center/contain;
     background-color: #D9D9D9;
     cursor: pointer;
     border-radius: 23px;
@@ -273,4 +273,44 @@ ul#compteurs li{
 
 #settingsModal button.close {
     height: auto;
+}
+
+
+.green-bg{
+    background-color: #DBFFD8;
+}
+
+#accountPage, #loginPage {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4vh;
+    justify-content: center;
+}
+
+#accountPage button{
+    border-radius: 12px;
+    border: none;
+    background-color: #aae5a4;
+    width: 25vh;
+    height: 8vh;
+}
+
+#accountPage button:hover{
+    cursor: pointer;
+}
+
+#accountPage a {
+    color: #B8B8B8;
+}
+
+#accountPage img{
+    height: 44vh;
+}
+
+#accountPage #login-register-buttons{
+    display: flex;
+    width: 35vw;
+    justify-content: space-between;
 }

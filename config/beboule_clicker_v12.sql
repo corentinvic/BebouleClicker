@@ -10,14 +10,14 @@ DROP TABLE IF EXISTS Tag;
 
 
 CREATE TABLE IF NOT EXISTS Joueur(
-    ID_Joueur INT PRIMARY KEY,
+    ID_Joueur INT PRIMARY KEY AUTO_INCREMENT,
     Pseudo VARCHAR(12) UNIQUE NOT NULL,
     Mail VARCHAR(255) UNIQUE NOT NULL,
     Mdp_hash VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4; 
 
 CREATE TABLE IF NOT EXISTS Amelioration(
-    ID_Amelioration INT PRIMARY KEY,
+    ID_Amelioration INT PRIMARY KEY AUTO_INCREMENT,
     nom_amelioration VARCHAR(255) UNIQUE NOT NULL,
     Description TEXT,
     Type VARCHAR(10),
@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS Joueur_Amelioration (
 
 
 CREATE TABLE IF NOT EXISTS Ressources(
-    ID_Ressource INT PRIMARY KEY,
+    ID_Ressource INT PRIMARY KEY AUTO_INCREMENT,
     Nom_ressource VARCHAR(255) UNIQUE NOT NULL,
     Description TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS Joueur_ressources(
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS Cosmetique(
-    ID_Cosmetique INT PRIMARY KEY,
+    ID_Cosmetique INT PRIMARY KEY AUTO_INCREMENT,
     Nom_Cosmetique VARCHAR(255),
     Description TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS Cosmetique_joueur(
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS Tag(
-	ID_Tag INT PRIMARY KEY,
+	ID_Tag INT PRIMARY KEY AUTO_INCREMENT,
 	Nom_Tag VARCHAR(50)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -109,9 +109,9 @@ VALUES
 -- Ressources
 INSERT INTO Ressources (ID_Ressource, Nom_ressource, Description)
 VALUES
-(1, 'Or', 'Monnaie principale du jeu'),
-(2, 'Diamant', 'Ressource rare'),
-(3, 'Bois', 'Ressource de base');
+(1, 'Peluche', 'Monnaie principale du jeu'),
+(2, 'Prestige', 'Ressource rare'),
+(3, 'Méfiance', 'Ressource de base');
 
 -- Joueur_ressources
 INSERT INTO Joueur_ressources (ID_Joueur, ID_Ressource, Quantite)
