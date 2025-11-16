@@ -29,7 +29,7 @@ include "./includes/header.php"
 
         <button id="clickableBeboule"></button>
         <ul id="compteurs">
-          <li id="cptPeluches">nb peluches : <?= 0 //getNbPeluches($_SESSION['user_id']);  ?></li>
+          <li id="cptPeluches">nb peluches : <?= getNbPeluches($_SESSION['user_id']);  ?></li>
           <li id="cptNivPrestige">niveau Prestige : 0</li>
           <li id="cptNivMefiance">niveau Méfiance : 0</li>
         </ul>

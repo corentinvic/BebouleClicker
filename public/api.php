@@ -7,12 +7,17 @@ try {
     die("Erreur de connexion à la BDD : " . $e->getMessage());
 }
 
+/**
+ * @param userid 
+ * @return quantite de peluches possedées par le joueur d'identifiant $userid
+ */
 function getNbPeluches($userid){
     global $pdo;
-    $stmt = $pdo->prepare("SELECT quantite FROM joueur_ressources WHERE id_joueur = :userid");
-    $stmt->execute([$userid]);
-    return $stmt->fetch(PDO::FETCH_ASSOC);
+    $stmt = $pdo->prepare("SELECT Quantite FROM joueur_ressources WHERE ID_Joueur = :userid AND ID_Ressource = 1");
+    $stmt->execute([":userid" => $userid]);
+    return (int)$stmt->fetchColumn();
 }
+
 
 // récupère un utilisateur par email
 function getUserByEmail($email) {
@@ -130,9 +135,24 @@ function handleSignIn(?string $username, string $email, string $password): array
             ':mdp_hash' => $hash
         ]);
         $newId = (int)$pdo->lastInsertId();
+
+        // initialisation ressources
+        $stmt = $pdo->query('SELECT ID_Ressource FROM ressources ORDER BY ID_Ressource ASC');
+        $ressources = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($ressources as $ressid) {
+            $stmtIns = $pdo->prepare('INSERT INTO joueur_ressources (ID_Joueur, ID_Ressource, Quantite) VALUES (:userid, :ressid, 0)');
+            $stmtIns->execute([':userid' => $newId, ':ressid' => $ressid]);
+        }
+
+        // initialisation améliorations
+        $stmt = $pdo->query('SELECT ID_Amelioration FROM amelioration ORDER BY ID_Amelioration ASC');
+        $ameliorations = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($ameliorations as $upgradeid) {
+            $stmtIns = $pdo->prepare('INSERT INTO joueur_amelioration (ID_Joueur, ID_Amelioration, Niveau_Amelioration) VALUES (:userid, :upgradeid, 0)');
+            $stmtIns->execute([':userid' => $newId, ':upgradeid' => $upgradeid]);
+        }
+
         $_SESSION['email'] = $email;
-        header("Location: index.php");
-        exit();
         return ['success' => true, 'user_id' => $newId];
     } catch (PDOException $e) {
         return ['success' => false, 'error' => "Erreur base de données : " . $e->getMessage()];
@@ -146,7 +166,7 @@ function loginUser($user) {
     // $stmt = $pdo -> prepare("SELECT COUNT(*) FROM joueur WHERE ID_Joueur = :user_id");
     // $stmt->execute([$user['id_user']]);
     // if($stmt->fetch(PDO::FETCH_ASSOC) == 1){ //si l'utilisateur existe
-        // $_SESSION['user_id'] = $user['id_user'];
+        $_SESSION['user_id'] = $user['ID_Joueur'];
         $_SESSION['email'] = $user['Mail'];
         // $_SESSION['pseudo'] = $user['pseudo'];
 

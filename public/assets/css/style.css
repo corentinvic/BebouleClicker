@@ -1,4 +1,4 @@
-/* @font-face {
+@font-face {
     font-family: 'easvhs';
     src: url('../fonts/Ode\ to\ Idle\ Gaming.otf') format('truetype');
     font-weight: normal;
@@ -6,9 +6,9 @@
     font-display: swap;
 }
 
-* {
+*:not(input) {
     font-family: 'easvhs', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-} */
+}
   
 body {
     margin: 0px;
@@ -43,6 +43,15 @@ header button{
     border: none;
     height: 11vh;
     width: -webkit-fill-available;
+    cursor: pointer;
+}
+
+header #headerIconText {
+    text-decoration: none;
+    color: black;
+}
+
+header #headerIconText:hover{
     cursor: pointer;
 }
 

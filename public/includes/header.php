@@ -22,10 +22,10 @@ if (!in_array($currentPage, $excludedPages)) {
   </head>
   <body>
     <header>
-      <div id="headerIconText">
+      <a href="index.php" id="headerIconText">
         <img src="assets/images/icons/beboule.png" alt="Beboule le trobo">
         <p>Beboule Clicker v12</p>
-      </div>
+      </a>
       <?php if(isLoggedIn()){ ?>
         <div id="headerBtns">
           <button id="achievementsBtn"></button>
