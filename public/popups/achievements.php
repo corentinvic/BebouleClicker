@@ -1,23 +1,57 @@
-<!-- Fenêtre modale -->
-<div id="shopModal" class="modal">
-  <div class="modal-content">
+<?php
+session_start();
+require_once '../popupFunctions.php';
 
-    <!-- Ici on ajoute tout ce qu'on veut mettre dans le shop -->
-    <div class="shopHeader">
-      <div id="shopIconText">
-        <img src="assets/images/icons/shop-icon.png" alt="shop-icon"/>
-        <p>SHOP</p>
-      </div>
-      <span class="shopCoinCounter">x C</span>
-      <span class="close">&times;</span>
+$succes = initAchievementItems($_SESSION['user_id']);
+?>
+
+<div class="modal-content">
+
+  <!-- En-tête -->
+  <div class="achievementsHeader">
+    <div id="achievementsIconText">
+      <img src="assets/images/icons/default-pfp-icon.png" alt="pfp" />
+      <p>Succès</p>
     </div>
-    <div class="shopBody">
-      <div class="shopCategories">
+    <span class="close">&times;</span>
+  </div>
 
-      </div>
-      <div class="shopElements">
+  <!-- Corps -->
+  <div class="achievementsBody scrollableClass">
 
-      </div>
-    </div>
+    <!-- Succès non réclamés -->
+    <?php if (!empty($succes['non_reclames'])): ?>
+      <?php foreach ($succes['non_reclames'] as $s): ?>
+        <div class="achievementItem">
+          <img src="assets/images/icons/default-pfp-icon.png" alt="default-pfp">
+          <p class="achievementTitle"><?= htmlspecialchars($s["Nom_Succes"]) ?></p>
+          <p class="achievementDesc"><?= htmlspecialchars($s["Description"]) ?></p>
+          <button class="unclaimed-achievement-btn" data-id="<?= $s["ID_Succes"]; ?>">Réclamer</button>
+        </div>
+      <?php endforeach; ?>
+    <?php endif; ?>
+
+    <!-- Succès déjà obtenus -->
+    <?php if (!empty($succes['obtenus'])): ?>
+      <?php foreach ($succes['obtenus'] as $s): ?>
+        <div class="achievementItem">
+          <img src="assets/images/icons/default-pfp-icon.png" alt="default-pfp">
+          <p class="achievementTitle"><?= htmlspecialchars($s["Nom_Succes"]) ?></p>
+          <p class="achievementDesc"><?= htmlspecialchars($s["Description"]) ?></p>
+        </div>
+      <?php endforeach; ?>
+    <?php endif; ?>
+
+    <!-- Succès non obtenus -->
+    <?php if (!empty($succes['non_obtenus'])): ?>
+      <?php foreach ($succes['non_obtenus'] as $s): ?>
+        <div class="achievementItem">
+          <img src="assets/images/icons/default-pfp-icon.png" alt="default-pfp">
+          <p class="achievementTitle"><?= htmlspecialchars($s["Nom_Succes"]) ?></p>
+          <p class="achievementDesc"><?= htmlspecialchars($s["Description"]) ?></p>
+        </div>
+      <?php endforeach; ?>
+    <?php endif; ?>
+
   </div>
 </div>

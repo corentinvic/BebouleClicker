@@ -1,0 +1,76 @@
+<?php
+
+include "api.php";
+
+//renvoie un dictionnaire ["nomCategorie" => [tous les elements de celle ci], ...]
+function initShopItems(){
+    $result = [];
+    $baseFolder = __DIR__ . '/assets/images/skins/'; // __DIR__ = dossier du fichier actuel
+    $allowedExtensions = ['jpg', 'jpeg', 'png'];
+
+    if (!is_dir($baseFolder)) return $result;
+
+    // Parcours les sous-dossiers
+    $categories = array_filter(scandir($baseFolder), function($d) use ($baseFolder) {
+        return $d !== '.' && $d !== '..' && is_dir($baseFolder . '/' . $d);
+    });
+
+    foreach ($categories as $category) {
+        $categoryPath = $baseFolder . '/' . $category;
+        $files = scandir($categoryPath);
+
+        $images = [];
+        foreach ($files as $file) {
+            if ($file === '.' || $file === '..') continue;
+
+            $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+            if (in_array($ext, $allowedExtensions)) {
+                // chemin relatif à la racine pour le HTML
+                $images[] = 'assets/images/skins/' . $category . '/' . $file;
+            }
+        }
+
+        $result[$category] = $images;
+    }
+
+    return $result;
+}
+
+//renvoie un dictionnaire ["obtenus"=>[], "non_obtenus" =>[]]
+function initAchievementItems($userId) {
+    global $pdo;
+    $result = ["obtenus" => [], "non-obtenus" => [], "non-reclames"=>[]];
+
+    // Tous les ID de succès obtenus par le joueur
+    $stmt = $pdo->prepare('SELECT ID_Succes FROM Joueur_Succes WHERE ID_Joueur = :id AND Claimed = 1');
+    $stmt->execute([':id' => $userId]);
+    $obtenus = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    // Tous les ID de succès obtenus mais non reclamés par le joueur
+    $stmt = $pdo->prepare('SELECT ID_Succes FROM Joueur_Succes WHERE ID_Joueur = :id AND Claimed = 0');
+    $stmt->execute([':id' => $userId]);
+    $unclaimed = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    // Tous les succès
+    $stmt = $pdo->prepare('SELECT * FROM Succes');
+    $stmt->execute();
+    $toutSucces = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    foreach ($toutSucces as $succes) {
+        if (in_array($succes["ID_Succes"], $obtenus)) {
+            $result["obtenus"][] = $succes;
+        }
+        else if (in_array($succes["ID_Succes"], $obtenus)) {
+            $result["non-reclames"][] = $succes;
+        }
+        else {
+            $result["non_obtenus"][] = $succes;
+        }
+    }
+
+    return $result;
+}
+
+
+
+?>

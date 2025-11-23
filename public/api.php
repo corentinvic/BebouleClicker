@@ -1,7 +1,5 @@
 <?php
 
-include_once "./shopFunctions.php";
-
 try {
     $pdo = new PDO('mysql:host=localhost;dbname=beboule_clicker_v12;charset=utf8mb4', 'root', '');
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -13,30 +11,41 @@ try {
  * @param userid 
  * @return quantite de peluches possedées par le joueur d'identifiant $userid
  */
-function getNbPeluches($userid){
+function getNbPeluches($userid)
+{
     global $pdo;
-    $stmt = $pdo->prepare("SELECT Quantite FROM joueur_ressources WHERE ID_Joueur = :userid AND ID_Ressource = 1");
+    $stmt = $pdo->prepare("SELECT Quantite FROM joueur_ressource WHERE ID_Joueur = :userid AND ID_Ressource = 1");
     $stmt->execute([":userid" => $userid]);
     return (int)$stmt->fetchColumn();
 }
 
 
+function claimAchievement($id_user, $id_succes){
+    global $pdo;
+    $stmt = $pdo->prepare('UPDATE Joueur_Succes SET Claimed = 1 WHERE ID_Joueur = :id_user AND ID_Succes = :id_succes');
+    $stmt->execute([':id_user'=>$id_user, ':id_succes'=>$id_succes]);
+}
+
+
 // récupère un utilisateur par email
-function getUserByEmail($email) {
+function getUserByEmail($email)
+{
     global $pdo;
     $stmt = $pdo->prepare("SELECT * FROM joueur WHERE Mail = ?");
     $stmt->execute([$email]);
     return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
-function getUserByUsername($username){
+function getUserByUsername($username)
+{
     global $pdo;
     $stmt = $pdo->prepare("SELECT * FROM joueur WHERE Pseudo = ?");
     $stmt->execute([$username]);
     return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
-function generateUsername(string $prefix = 'beboule', int $maxAttempts = 1000): string {
+function generateUsername(string $prefix = 'beboule', int $maxAttempts = 1000): string
+{
     global $pdo;
 
     try {
@@ -62,14 +71,14 @@ function generateUsername(string $prefix = 'beboule', int $maxAttempts = 1000): 
 
         // Si on a dépassé maxAttempts (cas improbable), retourne un fallback unique
         return $prefix . uniqid('_', true);
-
     } catch (PDOException $e) {
         // En cas d'erreur BDD, fallback non bloquant
         return $prefix . uniqid('_', true);
     }
 }
 
-function usernameExists(string $username): bool {
+function usernameExists(string $username): bool
+{
     global $pdo;
 
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM joueur WHERE Pseudo = :pseudo");
@@ -78,10 +87,12 @@ function usernameExists(string $username): bool {
     return $stmt->fetchColumn() > 0;
 }
 
-function handlePostForm(string $formType, array $expectedFields) {
+function handlePostForm(string $formType, array $expectedFields)
+{
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') return null;
 
-    $data = []; $errors = [];
+    $data = [];
+    $errors = [];
     //stockage de tous les champs expected dans $data
     $optionalFields = ['pseudo']; // champs qui peuvent être vides
     foreach ($expectedFields as $field) {
@@ -127,13 +138,13 @@ function handlePostForm(string $formType, array $expectedFields) {
 
 // Fonction pour gérer la connexion de l'utilisateur
 //ici, $email peut être l'adresse email ou le pseudo car le pseudo est unique
-function handleLogin($email, $password) {
+function handleLogin($email, $password)
+{
     if ($email === '' || $password === '') {
         return ['success' => false, 'error' => "Veuillez remplir tous les champs."];
-    }
-    else {
+    } else {
         $user = getUserByEmail($email);
-        if(!$user){ //si ce n'est pas une adresse mail, c'est peut etre qu'il a entré son pseudo
+        if (!$user) { //si ce n'est pas une adresse mail, c'est peut etre qu'il a entré son pseudo
             $user = getUserByUsername($email);
         }
 
@@ -144,14 +155,14 @@ function handleLogin($email, $password) {
             } else {
                 return ['success' => false, 'error' => "Nom d'utilisateur ou mot de passe incorrect."];
             }
-        } 
-        else{
+        } else {
             return ['success' => false, 'error' => "Nom d'utilisateur ou mot de passe incorrect."];
         }
     }
 }
 
-function handleSignIn(?string $username, string $email, string $password): array {
+function handleSignIn(?string $username, string $email, string $password): array
+{
     global $pdo;
     if ($email === '' || $password === '') {
         return ['success' => false, 'error' => "Veuillez remplir tous les champs."];
@@ -167,11 +178,11 @@ function handleSignIn(?string $username, string $email, string $password): array
         // $username = "beboule" . rand(0,12) . rand(0,12) . rand(0,12);
     }
     // vérifie si l'email existe déjà
-    if(getUserByEmail($email)){
+    if (getUserByEmail($email)) {
         return ['success' => false, 'error' => "Un compte avec cet e-mail existe déjà."];
     }
     // vérifie si le pseudo existe déjà
-    if(usernameExists(getUserByUsername($username))){
+    if (usernameExists(getUserByUsername($username))) {
         return ['success' => false, 'error' => "Ce pseudo est déjà pris."];
     }
     // hash du mot de passe
@@ -186,11 +197,11 @@ function handleSignIn(?string $username, string $email, string $password): array
         ]);
         $newId = (int)$pdo->lastInsertId();
 
-        // initialisation ressources
-        $stmt = $pdo->query('SELECT ID_Ressource FROM ressources ORDER BY ID_Ressource ASC');
-        $ressources = $stmt->fetchAll(PDO::FETCH_COLUMN);
-        foreach ($ressources as $ressid) {
-            $stmtIns = $pdo->prepare('INSERT INTO joueur_ressources (ID_Joueur, ID_Ressource, Quantite) VALUES (:userid, :ressid, 0)');
+        // initialisation ressource
+        $stmt = $pdo->query('SELECT ID_Ressource FROM ressource ORDER BY ID_Ressource ASC');
+        $ressource = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($ressource as $ressid) {
+            $stmtIns = $pdo->prepare('INSERT INTO joueur_ressource (ID_Joueur, ID_Ressource, Quantite) VALUES (:userid, :ressid, 0)');
             $stmtIns->execute([':userid' => $newId, ':ressid' => $ressid]);
         }
 
@@ -213,36 +224,39 @@ function handleSignIn(?string $username, string $email, string $password): array
 
 
 // connecte un user (stocke dans $_SESSION)
-function loginUser($user) {
+function loginUser($user)
+{
     // global $pdo;
     // $stmt = $pdo -> prepare("SELECT COUNT(*) FROM joueur WHERE ID_Joueur = :user_id");
     // $stmt->execute([$user['id_user']]);
     // if($stmt->fetch(PDO::FETCH_ASSOC) == 1){ //si l'utilisateur existe
-        $_SESSION['user_id'] = $user['ID_Joueur'];
-        $_SESSION['email'] = $user['Mail'];
-        // $_SESSION['pseudo'] = $user['pseudo'];
+    $_SESSION['user_id'] = $user['ID_Joueur'];
+    $_SESSION['email'] = $user['Mail'];
+    // $_SESSION['pseudo'] = $user['pseudo'];
 
-        // // Empêche fixation de session
-        // session_regenerate_id(true);
-        // // On peut stocker un "fingerprint" léger
-        // $_SESSION['fingerprint'] = hash('sha256', $_SERVER['HTTP_USER_AGENT'] . ($_SERVER['REMOTE_ADDR'] ?? ''));
-        // // Timestamp pour expiration
-        // $_SESSION['last_activity'] = time();
+    // // Empêche fixation de session
+    // session_regenerate_id(true);
+    // // On peut stocker un "fingerprint" léger
+    // $_SESSION['fingerprint'] = hash('sha256', $_SERVER['HTTP_USER_AGENT'] . ($_SERVER['REMOTE_ADDR'] ?? ''));
+    // // Timestamp pour expiration
+    // $_SESSION['last_activity'] = time();
 
-        header("Location: index.php");
-        exit();
+    header("Location: index.php");
+    exit();
     // }
     // else{
     //     echo 'Nom d\'utilisateur ou mot de passe incorrect';
     // }
 }
 
-function isLoggedIn() {
+function isLoggedIn()
+{
     return !empty($_SESSION['email']);
 }
 
 // on redirige l'utilisateur pas connecté sur account.php si il n'y est pas déjà
-function checkLogin() {
+function checkLogin()
+{
     if (!isLoggedIn()) {
         header("Location: account.php");
         exit();
@@ -294,5 +308,4 @@ function checkLogin() {
 //     }
 //     session_destroy();
 // }
-
 ?>

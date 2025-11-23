@@ -226,6 +226,77 @@ ul#compteurs li{
     font-size: 6vh;
 }
 
+.shopCategories {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-items: flex-start;
+}
+
+.shopElements {
+    display: block;
+}
+
+.shopElements > * {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+}
+
+.shopElements img{
+    width: 80%;
+}
+
+
+.achievementItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+
+/* #################### Scroll ##################### */
+
+/* Conteneurs scrollables */
+
+.shopElements {
+    max-height: 56vh; /* ou la hauteur que tu veux */
+}
+
+.achievementsBody {
+    max-height: 56vh;
+}
+
+
+/* Scrollbar pour Chrome, Edge, Safari */
+.scrollableClass::-webkit-scrollbar {
+    width: 12px;
+}
+
+.scrollableClass::-webkit-scrollbar-track {
+    background: #f0f0f000;
+    border-radius: 6px;
+}
+
+.scrollableClass::-webkit-scrollbar-thumb {
+    background-color: #6b6b6b;
+    border-radius: 6px;
+    border: 3px solid #f0f0f000;
+}
+
+.scrollableClass::-webkit-scrollbar-thumb:hover {
+    background-color: #a0a0a0;
+}
+
+/* Scrollbar pour Firefox */
+.scrollableClass {
+    overflow-y: auto;  /* scroll vertical uniquement */
+    padding-right: 10px; /* pour éviter que le contenu touche la scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: #6b6b6b #f0f0f000;
+}
+
+
+
 /* ############# Settings ################## */
 #settings {
     position: relative;    

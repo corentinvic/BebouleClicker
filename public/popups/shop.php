@@ -1,5 +1,5 @@
 <?php
-require_once '../shopFunctions.php'; // adapte le chemin si besoin
+require_once '../popupFunctions.php';
 $allSkins = initShopItems();
 ?>
 
@@ -28,7 +28,7 @@ $allSkins = initShopItems();
     </div>
 
     <!-- Éléments du shop -->
-    <div class="shopElements">
+    <div class="shopElements scrollableClass">
       <?php foreach ($allSkins as $categoryName => $categoryElements): ?>
         <?php
         $categoryId = 'shop-category-' . preg_replace('/[^a-zA-Z0-9_-]/', '-', $categoryName);
@@ -41,6 +41,7 @@ $allSkins = initShopItems();
           <?php endforeach; ?>
         </div>
       <?php endforeach; ?>
+      <p><?php //var_dump($allSkins) ?></p>
     </div>
 
   </div>

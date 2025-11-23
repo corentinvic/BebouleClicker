@@ -4,7 +4,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const popups = {
         shopBtn: { modalId: "shopModal", phpFile: "popups/shop.php" },
         miniGamesBtn: { modalId: "miniGamesModal", phpFile: "popups/minigame.php" },
-        settingsBtn: { modalId: "settingsModal", phpFile: "popups/settings.php" }
+        settingsBtn: { modalId: "settingsModal", phpFile: "popups/settings.php" },
+        achievementsBtn: { modalId: "achievementsModal", phpFile: "popups/achievements.php" }
     };
 
     // Fonction générique pour ouvrir un popup via AJAX
