@@ -2,6 +2,14 @@
 
 include "api.php";
 
+function formatSecondsVerbose($seconds) {
+    $hours   = floor($seconds / 3600);
+    $minutes = floor(($seconds % 3600) / 60);
+    $secs    = $seconds % 60;
+
+    return "$hours h $minutes min $secs s";
+}
+
 //renvoie un dictionnaire ["nomCategorie" => [tous les elements de celle ci], ...]
 function initShopItems(){
     $result = [];

@@ -19,11 +19,19 @@ function getNbPeluches($userid)
     return (int)$stmt->fetchColumn();
 }
 
+function getTags($userid)
+{
+    global $pdo;
+    $stmt = $pdo->prepare("SELECT t.Nom_Tag FROM Joueur_Tag jt JOIN Tag t ON jt.ID_Tag = t.ID_TAG WHERE jt.ID_Joueur = :userid");
+    $stmt->execute([":userid" => $userid]);
+    return $stmt->fetchAll(PDO::FETCH_COLUMN);
+}
 
-function claimAchievement($id_user, $id_succes){
+function claimAchievement($id_user, $id_succes)
+{
     global $pdo;
     $stmt = $pdo->prepare('UPDATE Joueur_Succes SET Claimed = 1 WHERE ID_Joueur = :id_user AND ID_Succes = :id_succes');
-    $stmt->execute([':id_user'=>$id_user, ':id_succes'=>$id_succes]);
+    $stmt->execute([':id_user' => $id_user, ':id_succes' => $id_succes]);
 }
 
 
@@ -308,4 +316,3 @@ function checkLogin()
 //     }
 //     session_destroy();
 // }
-?>

@@ -246,11 +246,58 @@ ul#compteurs li{
     width: 80%;
 }
 
-
+/* achievements */
 .achievementItem {
     display: flex;
     align-items: center;
     justify-content: space-between;
+}
+
+/* profil */
+#profilWindow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.profilMain{
+    background-color: #DBFFD8;
+}
+
+.profilStats{
+    background-color: #AAE5A4;
+}
+
+.profilStats .stats {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    align-items: center;
+    justify-items: start;
+}
+
+.profilStats .stats img {
+    min-width: 5vw;
+    width: 75%;
+    height: auto;
+}
+
+#profilInformation button{
+    background-color: #AAE5A4;
+    border: none;
+    border-radius: 12px;
+    width: 90%;
+    height: auto;
+    padding: 1vh 0;
+    margin: .5vh 0;
+}
+
+#profilInformation button#logoutBtn{
+    background-color: #FF0000;
+}
+
+#profilInformationTags > span {
+    background-color: #AAE5A4;
+    border-radius: 12px;
+    padding: 0 1vw;
 }
 
 

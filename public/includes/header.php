@@ -32,7 +32,7 @@ if (!in_array($currentPage, $excludedPages)) {
       <div id="headerBtns">
         <button id="achievementsBtn"></button>
         <button id="rankingBtn"></button>
-        <button onclick="window.location.href='logout.php'" id="profilBtn"></button>
+        <button id="profilBtn"></button>
 
         <div id="achievementsModal" class="modal"></div>
         <div id="rankingModal" class="modal"></div>

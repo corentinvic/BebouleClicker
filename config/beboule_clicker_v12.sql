@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS Joueur(
     ID_Joueur INT PRIMARY KEY AUTO_INCREMENT,
     Pseudo VARCHAR(12) UNIQUE NOT NULL,
     Mail VARCHAR(255) UNIQUE NOT NULL,
-    Mdp_hash VARCHAR(255) NOT NULL
+    Mdp_hash VARCHAR(255) NOT NULL,
+    Temps_jeu INT DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4; 
 
 CREATE TABLE IF NOT EXISTS Amelioration(
@@ -39,7 +40,6 @@ CREATE TABLE IF NOT EXISTS Joueur_Amelioration (
   CONSTRAINT FK_Joueur_Joueur_Amelioration FOREIGN KEY (ID_Joueur) REFERENCES Joueur(ID_Joueur),
   CONSTRAINT FK_Amelioration_Joueur_Amelioration FOREIGN KEY (ID_Amelioration) REFERENCES Amelioration(ID_Amelioration)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
 
 CREATE TABLE IF NOT EXISTS Ressource(
     ID_Ressource INT PRIMARY KEY AUTO_INCREMENT,
@@ -110,7 +110,7 @@ CREATE TABLE IF NOT EXISTS Joueur_Succes(
 
 -- ################# JOUEURS #################
 INSERT INTO Joueur (Pseudo, Mail, Mdp_hash) VALUES
-('noah', 'noah@example.com', '$2y$10$examplehash1'),
+('NoahDeCoco', 'noahdouze@gmail.com', '$2y$10$gQJxVG7hX.WshP94BEvWlOBd4eu/TulwQ.sC1a.DzT923Z0D5ENu2', 674211269),
 ('louis', 'louis@example.com', '$2y$10$examplehash2'),
 ('emma', 'emma@example.com', '$2y$10$examplehash3');
 
