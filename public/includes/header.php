@@ -1,14 +1,14 @@
 <?php
-session_start();
-require_once('api.php');
+  session_start();
+  require_once('api.php');
 
-$excludedPages = ['account.php', 'register.php', 'login.php', 'logout.php'];
-$currentPage = basename($_SERVER['PHP_SELF']);
+  $excludedPages = ['account.php', 'register.php', 'login.php', 'logout.php'];
+  $currentPage = basename($_SERVER['PHP_SELF']);
 
-// Rediriger les non-connectés uniquement si la page n'est pas exclue
-if (!in_array($currentPage, $excludedPages)) {
+  // Rediriger les non-connectés uniquement si la page n'est pas exclue
+  if (!in_array($currentPage, $excludedPages)) {
     checkLogin();  
-}
+  }
 ?>
 
 <!DOCTYPE html>

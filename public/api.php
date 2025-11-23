@@ -1,5 +1,7 @@
 <?php
 
+include_once "./shopFunctions.php";
+
 try {
     $pdo = new PDO('mysql:host=localhost;dbname=beboule_clicker_v12;charset=utf8mb4', 'root', '');
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -34,16 +36,64 @@ function getUserByUsername($username){
     return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
+function generateUsername(string $prefix = 'beboule', int $maxAttempts = 1000): string {
+    global $pdo;
+
+    try {
+        // Récupère le max ID_Joueur (0 si aucun)
+        $stmt = $pdo->query('SELECT MAX(ID_Joueur) AS maxid FROM joueur');
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $n = (int)($row['maxid'] ?? 0);
+        $n++; // commence par max + 1
+
+        // Prépare la requête de vérification d'existence
+        $check = $pdo->prepare('SELECT COUNT(*) FROM joueur WHERE Pseudo = :pseudo');
+
+        $attempt = 0;
+        while ($attempt < $maxAttempts) {
+            $username = $prefix . $n;
+            $check->execute([':pseudo' => $username]);
+            if ((int)$check->fetchColumn() === 0) {
+                return $username; // pseudo libre
+            }
+            $n++;
+            $attempt++;
+        }
+
+        // Si on a dépassé maxAttempts (cas improbable), retourne un fallback unique
+        return $prefix . uniqid('_', true);
+
+    } catch (PDOException $e) {
+        // En cas d'erreur BDD, fallback non bloquant
+        return $prefix . uniqid('_', true);
+    }
+}
+
+function usernameExists(string $username): bool {
+    global $pdo;
+
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM joueur WHERE Pseudo = :pseudo");
+    $stmt->execute([':pseudo' => $username]);
+
+    return $stmt->fetchColumn() > 0;
+}
+
 function handlePostForm(string $formType, array $expectedFields) {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') return null;
 
     $data = []; $errors = [];
     //stockage de tous les champs expected dans $data
+    $optionalFields = ['pseudo']; // champs qui peuvent être vides
     foreach ($expectedFields as $field) {
         $value = trim($_POST[$field] ?? '');
         $data[$field] = $value;
-        if ($value === '') $errors[] = "Le champ '$field' est requis.";
+
+        // Validation obligatoire uniquement si le champ n'est pas optionnel
+        if ($value === '' && !in_array($field, $optionalFields)) {
+            $errors[] = "Le champ '$field' est requis.";
+        }
     }
+
 
     if ($formType === 'register') {
         if (!empty($data['mail']) && !filter_var($data['mail'], FILTER_VALIDATE_EMAIL)) $errors[] = "Adresse e-mail invalide.";
@@ -112,16 +162,16 @@ function handleSignIn(?string $username, string $email, string $password): array
     if (strlen($password) < 8) {
         return ['success' => false, 'error' => "Le mot de passe doit contenir au moins 8 caractères."];
     }
-    //l'utilisateur n'est pas obligé d'entrer un pseudo à l'inscription, donc ça en génère un aléatoire
     if (empty($username)) {
-        $username = "beboule" . rand(0,12) . rand(0,12) . rand(0,12);
+        $username = generateUsername();
+        // $username = "beboule" . rand(0,12) . rand(0,12) . rand(0,12);
     }
     // vérifie si l'email existe déjà
     if(getUserByEmail($email)){
         return ['success' => false, 'error' => "Un compte avec cet e-mail existe déjà."];
     }
     // vérifie si le pseudo existe déjà
-    if(getUserByUsername($username)){
+    if(usernameExists(getUserByUsername($username))){
         return ['success' => false, 'error' => "Ce pseudo est déjà pris."];
     }
     // hash du mot de passe
@@ -152,7 +202,9 @@ function handleSignIn(?string $username, string $email, string $password): array
             $stmtIns->execute([':userid' => $newId, ':upgradeid' => $upgradeid]);
         }
 
-        $_SESSION['email'] = $email;
+        $user = ['ID_Joueur' => $newId, 'Mail' => $email];
+        loginUser($user);
+        // $_SESSION['email'] = $email;
         return ['success' => true, 'user_id' => $newId];
     } catch (PDOException $e) {
         return ['success' => false, 'error' => "Erreur base de données : " . $e->getMessage()];

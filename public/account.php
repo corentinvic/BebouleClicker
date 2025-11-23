@@ -9,6 +9,4 @@ include "./includes/header.php"
         <button formaction="login.php" type="submit">Se connecter</button>
         <button formaction="register.php" type="submit">S'inscrire</button>
     </form>
-
-    <a href="#">Annuler</a>
 </main>
