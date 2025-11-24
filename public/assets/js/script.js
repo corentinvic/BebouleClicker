@@ -7,9 +7,9 @@ document.addEventListener("DOMContentLoaded", () => {
         settingsBtn: { modalId: "settingsModal", phpFile: "popups/settings.php" },
         achievementsBtn: { modalId: "achievementsModal", phpFile: "popups/achievements.php" },
         profilBtn: {modalId: "profilModal", phpFile: "popups/profil.php"},
-        profilBtn: {modalId: "upgradesModal", phpFile: "popups/upgrades.php"},
-        profilBtn: {modalId: "prestigeModal", phpFile: "popups/prestige.php"},
-        profilBtn: {modalId: "mefianceModal", phpFile: "popups/mefiance.php"}
+        upgradesBtn: {modalId: "upgradesModal", phpFile: "popups/upgrades.php"},
+        prestigeBtn: {modalId: "prestigeModal", phpFile: "popups/prestige.php"},
+        mefianceBtn: {modalId: "mefianceModal", phpFile: "popups/mefiance.php"}
     };
 
     // Fonction générique pour ouvrir un popup via AJAX
