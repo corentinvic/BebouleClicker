@@ -159,6 +159,7 @@ function vérifierDialogue(totalPeluches) {
     if(isNaN(counter)){ //securite si y'a du texte autre que des nombres dans le compteur
         counter = 0;
     }
+    vérifierDialogue(counter);
 
     clickableBeboule.addEventListener("click", () => {
         counter++;
