@@ -10,7 +10,7 @@ if (!empty($response['result']) && $response['result']['success']) {
 
 ?>
 
-<main class="green-bg">
+<main class="green-bg" id="registerPage">
     <p id="welcomeMsg">Bienvenue sur Beboule Clicker v12 <br>Veuillez vous connecter pour accéder aux fonctionnalités</p>
 
     <div id="loginWindow">
