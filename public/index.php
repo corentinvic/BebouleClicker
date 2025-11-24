@@ -13,11 +13,11 @@ include "./includes/header.php";
     <div id="dialogContainer">
       <div id="dialogList"></div>
     </div>
-    <form id="upgradesBtns" method="get">
-      <button id="baseUpgradesBtn"> <img src="assets/images/icons/upgrades-icon.png" alt="upgrades"> </button>
-      <button id="prestigeUpgradesBtn"> <img src="assets/images/icons/prestige-icon.png" alt="prestige"> </button>
-      <button id="mefianceUpgradesBtn"> <img src="assets/images/icons/mefiance-icon.png" alt="mefiance"> </button>
-    </form>
+    <div id="upgradesBtns">
+      <button id="upgradesBtn"> <img src="assets/images/icons/upgrades-icon.png" alt="upgrades"> </button>
+      <button id="prestigeBtn"> <img src="assets/images/icons/prestige-icon.png" alt="prestige"> </button>
+      <button id="mefianceBtn"> <img src="assets/images/icons/mefiance-icon.png" alt="mefiance"> </button>
+</div>
 
     <div id="settings">
       <button id="settingsBtn"></button>

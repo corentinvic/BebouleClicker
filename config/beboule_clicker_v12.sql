@@ -101,6 +101,50 @@ CREATE TABLE IF NOT EXISTS Joueur_Succes(
 
 
 
+-- ###################################
+-- ########     Triggers    ##########
+-- ###################################
+
+-- DROP TRIGGER IF EXISTS trg_after_insert_joueur;
+-- DELIMITER $$
+
+-- CREATE TRIGGER trg_after_insert_joueur
+-- AFTER INSERT ON Joueur
+-- FOR EACH ROW
+-- BEGIN
+--   /* -----------------------------------------
+--      Initialisation des AMÉLIORATIONS
+--      ----------------------------------------- */
+--   INSERT IGNORE INTO Joueur_Amelioration (ID_Joueur, ID_Amelioration, Niveau_amelioration)
+--     SELECT NEW.ID_Joueur, a.ID_Amelioration, 0
+--     FROM Amelioration AS a;
+
+
+--   /* -----------------------------------------
+--      Initialisation des RESSOURCES
+--      (ex : joueur commence à 0 de tout)
+--      ----------------------------------------- */
+--   INSERT IGNORE INTO Joueur_Ressource (ID_Joueur, ID_Ressource, Quantite)
+--     SELECT NEW.ID_Joueur, r.ID_Ressource, 0
+--     FROM Ressource AS r;
+
+
+--   /* -----------------------------------------
+--      Initialisation des COSMÉTIQUES 
+--      (exemple : les débloqués = 0)
+--      ----------------------------------------- */
+--   INSERT IGNORE INTO Joueur_Cosmetique (ID_Joueur, ID_Cosmetique, Debloque)
+--     SELECT NEW.ID_Joueur, c.ID_Cosmetique, 0
+--     FROM Cosmetique AS c;
+
+-- END$$
+
+-- DELIMITER ;
+
+
+
+
+
 
 
 -- #########################################
@@ -109,10 +153,10 @@ CREATE TABLE IF NOT EXISTS Joueur_Succes(
 
 
 -- ################# JOUEURS #################
-INSERT INTO Joueur (Pseudo, Mail, Mdp_hash) VALUES
+INSERT INTO Joueur (Pseudo, Mail, Mdp_hash, Temps_jeu) VALUES
 ('NoahDeCoco', 'noahdouze@gmail.com', '$2y$10$gQJxVG7hX.WshP94BEvWlOBd4eu/TulwQ.sC1a.DzT923Z0D5ENu2', 674211269),
-('louis', 'louis@example.com', '$2y$10$examplehash2'),
-('emma', 'emma@example.com', '$2y$10$examplehash3');
+('louis', 'louis@example.com', '$2y$10$examplehash2', 0),
+('emma', 'emma@example.com', '$2y$10$examplehash3', 0);
 
 -- ################# RESSOURCES #################
 INSERT INTO Ressource (Nom_ressource, Description) VALUES
