@@ -5,7 +5,7 @@
     <!-- Ici on ajoute tout ce qu'on veut mettre dans le shop -->
     <div class="shopHeader">
       <div id="shopIconText">
-        <img src="assets/images/shop-icon.png" alt="shop-icon"/>
+        <img src="assets/images/icons/shop-icon.png" alt="shop-icon"/>
         <p>SHOP</p>
       </div>
       <span class="shopCoinCounter">x C</span>

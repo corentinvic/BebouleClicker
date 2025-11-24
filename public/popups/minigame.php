@@ -5,7 +5,7 @@
     <!-- Ici on ajoute tout ce qu'on veut mettre dans lees minijeux -->
     <div class="miniGamesHeader">
       <div id="miniGamesIconText">
-        <img src="assets/images/miniGames-icon.png" alt="minigames-icon"/>
+        <img src="assets/images/icons/miniGames-icon.png" alt="minigames-icon"/>
         <p>MINI-JEUX</p>
       </div>
       <span class="close">&times;</span>
