@@ -2,13 +2,13 @@
 session_start(); // s'assurer que la session est démarrée si ce fichier est appelé seul
 require_once '../popupFunctions.php';
 
-$upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0);
+$upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "prestige");
 ?>
 
-<div class="modal-content">
+<div class="modal-content upgradesModals">
 
     <span>Améliorations</span>
-    <button id="upgradesPerClicBtn">Achat d'améliorations : x1</button>
+    <button id="prestigeUpgradesPerClicBtn">Achat d'améliorations : x1</button>
 
     <!-- Ameliorations -->
     <div class="upgradesBody scrollable">
@@ -16,11 +16,13 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0);
             <?php foreach ($upgrades as $u): ?>
                 <?php
                 // Protection si les clefs manquent
-                $id = htmlspecialchars($u['ID_Amelioration'] ?? '');
-                $name = htmlspecialchars($u['Nom_Amelioration'] ?? 'Nom inconnu');
+                $id = htmlspecialchars($u['ID_Amelioration'] ?? '?');
+                $name = htmlspecialchars($u['nom_amelioration'] ?? 'Nom inconnu');
+                $desc = htmlspecialchars($u['Description'] ?? 'Aucune description');
                 ?>
                 <div id="upgrade-<?= $id ?>" class="upgradeItem">
                     <p><?= $name ?></p>
+                    <p><?= $desc ?></p>
                     <button class="buy-upgrade-btn" data-id="<?= $id ?>">Acheter</button>
                 </div>
             <?php endforeach; ?>

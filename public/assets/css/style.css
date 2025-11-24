@@ -326,6 +326,13 @@ ul#compteurs li{
     padding: 0 1vw;
 }
 
+.upgradesModals {
+    grid-area: 1/1/3/2;
+    background-color: #AAE5A4;
+}
+
+
+
 
 /* #################### Scroll ##################### */
 
@@ -337,6 +344,10 @@ ul#compteurs li{
 
 .achievementsBody {
     max-height: 56vh;
+}
+
+.upgradesBody {
+    max-height: 77vh;
 }
 
 
