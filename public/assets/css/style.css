@@ -837,3 +837,30 @@ ul#compteurs li{
         margin-top: 0.2rem;
     }
 }
+/* ################# DIALOGUES ################# */
+#dialogContainer {
+    position: absolute;
+    left: 2vw;
+    top: 20vh;
+    width: 22vw;
+    height: 50vh;
+    background: rgba(255,255,255,0.8);
+    border-radius: 10px;
+    padding: 10px;
+    overflow-y: auto;
+    z-index: 10;
+}
+
+#dialogList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dialog {
+    background: #aae5a4;
+    border-radius: 8px;
+    padding: 8px;
+}
+
+
