@@ -128,24 +128,51 @@ const dialoguesParPalier = {
 
 let paliersDéjàDéclenchés = new Set();
 
-// Vérifie si on doit déclencher un palier
-function vérifierDialogue(totalPeluches) {
-
-    for (const palier of Object.keys(dialoguesParPalier).map(Number).sort((a, b) => a - b)) {
-        if (totalPeluches >= palier && !paliersDéjàDéclenchés.has(palier)) {
-            const dialogues = [...dialoguesParPalier[palier]];
-            let index = 0;
-
-            function afficherSuivant() {
+function afficherSuivant() {
                 ajouterDialogue(dialogues[index]);
                 index++;
                 if (index < dialogues.length) {
                     setTimeout(afficherSuivant, 3000); 
                 }
-            }
+}
 
-            afficherSuivant();
+function afficherDialogueInstantané(texte) {
+    const bloc = document.createElement("div");
+    bloc.classList.add("dialog");
+    bloc.textContent = texte;
+    listeDialogues.appendChild(bloc);
+}
 
+function jouerDialogueAvecDelai(dialogues) {
+    let index = 0;
+
+    function afficherSuivant() {
+        ajouterDialogue(dialogues[index]);
+        index++;
+        if (index < dialogues.length) {
+            setTimeout(afficherSuivant, 3000);
+        }
+    }
+
+    afficherSuivant();
+}
+// Vérifie si on doit déclencher un palier
+function vérifierDialogue(totalPeluches) {
+    const paliers = Object.keys(dialoguesParPalier).map(Number).sort((a, b) => a - b);
+
+    for (const palier of paliers) {
+
+        //  Cas 1 : au dessus d'un palier validé
+        if (totalPeluches > palier && !paliersDéjàDéclenchés.has(palier)) {
+            dialoguesParPalier[palier].forEach(texte => {
+                afficherDialogueInstantané(texte); // affichage sans délai
+            });
+            paliersDéjàDéclenchés.add(palier);
+        }
+
+        //  Cas 2 : atteinte de palier animation
+        if (totalPeluches === palier && !paliersDéjàDéclenchés.has(palier)) {
+            jouerDialogueAvecDelai([...dialoguesParPalier[palier]]);
             paliersDéjàDéclenchés.add(palier);
         }
     }
