@@ -27,7 +27,9 @@
 
       </div>
       <div class="middleground">
-
+          <div id="dialogContainer">
+            <div id="dialogList"></div>
+          </div>
         <div id="settings">
           <button id="settingsBtn"></button>
           <?php include "popups/settings.php"; ?>
@@ -48,6 +50,7 @@
 
         <button id="clickableBeboule"></button>
         <ul id="compteurs">
+
           <li id="cptPeluches">nb peluches : <?= "12"; ?></li>  <!-- il faudra remplacer par les données dans la bdd -->
           <li id="cptNivPrestige">niveau Prestige : 0</li>
           <li id="cptNivMefiance">niveau Méfiance : 0</li>
