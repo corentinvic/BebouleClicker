@@ -9,6 +9,11 @@ include "./includes/header.php";
 
   </div>
   <div class="middleground">
+    <form id="upgradesBtns" method="get">
+      <button id="baseUpgradesBtn"> <img src="assets/images/icons/upgrades-icon.png" alt="upgrades"> </button>
+      <button id="prestigeUpgradesBtn"> <img src="assets/images/icons/prestige-icon.png" alt="prestige"> </button>
+      <button id="mefianceUpgradesBtn"> <img src="assets/images/icons/mefiance-icon.png" alt="mefiance"> </button>
+    </form>
 
     <div id="settings">
       <button id="settingsBtn"></button>
@@ -28,6 +33,9 @@ include "./includes/header.php";
     <div id="shopModal" class="modal"></div>
     <div id="miniGamesModal" class="modal"></div>
     <div id="settingsModal" class="modal"></div>
+    <div id="upgradesModal" class="modal"></div>
+    <div id="prestigeModal" class="modal"></div>
+    <div id="mefianceModal" class="modal"></div>
 
 
     <button id="clickableBeboule"></button>

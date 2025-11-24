@@ -42,7 +42,7 @@ header img{
 header button{
     border: none;
     height: 11vh;
-    width: -webkit-fill-available;
+    width: 100%;
     cursor: pointer;
 }
 
@@ -95,12 +95,38 @@ main{
     position: absolute;
     inset: 0;
     width: 100%; height: 100%;
-    z-index: 2; 
+    z-index: 2;
     display: grid;
     grid-template-columns: 3fr 3fr 3fr 1fr;
     grid-template-rows: 1fr 6fr 1fr;
     padding-right: 5vw;
 }
+
+
+#upgradesBtns{
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-area: -2 / 1 / -1 / 1;
+    align-self: end;
+}
+
+#upgradesBtns button {
+    height: 11vh;
+    border: 5px solid #aae5a4;
+    background-color: #DBFFD8;
+    box-shadow: none;
+    outline: none;
+}
+
+#upgradesBtns button:hover {
+    background-color: #688d64;
+    cursor: pointer;
+}
+
+#upgradesBtns img {
+    height: 100%;
+}
+
 
 #shop-game {
     grid-area: -2 / -3 / -1 / -1;

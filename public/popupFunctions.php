@@ -79,6 +79,16 @@ function initAchievementItems($userId) {
     return $result;
 }
 
+function initUpgradesItems($userId){
+    global $pdo;
 
+    // Toutes les ameliorations
+    $stmt = $pdo->prepare('SELECT a.* FROM Joueur_Amelioration ja JOIN Amelioration a ON a.ID_Amelioration = ja.ID_Amelioration WHERE ja.ID_Joueur = :id AND a.type="normal"');
+    $stmt->execute([':id' => $userId]);
+    $ameliorations = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+
+    return $ameliorations;
+}
 
 ?>
