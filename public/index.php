@@ -6,9 +6,13 @@ include "./includes/header.php";
 
 <main>
   <div class="background">
-
   </div>
+
+
   <div class="middleground">
+    <div id="dialogContainer">
+      <div id="dialogList"></div>
+    </div>
     <form id="upgradesBtns" method="get">
       <button id="baseUpgradesBtn"> <img src="assets/images/icons/upgrades-icon.png" alt="upgrades"> </button>
       <button id="prestigeUpgradesBtn"> <img src="assets/images/icons/prestige-icon.png" alt="prestige"> </button>
