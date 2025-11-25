@@ -2,7 +2,7 @@
 include "./includes/header.php";
 
 //on indique les noms de champs HTML attendus
-$response = handlePostForm('register', ['mail', 'password']);
+$response = handlePostForm('register', ['pseudo', 'mail', 'password']);
 if (!empty($response['result']) && $response['result']['success']) {
     header("Location: index.php");
     exit();
@@ -10,7 +10,7 @@ if (!empty($response['result']) && $response['result']['success']) {
 
 ?>
 
-<main class="green-bg">
+<main class="green-bg" id="registerPage">
     <p id="welcomeMsg">Bienvenue sur Beboule Clicker v12 <br>Veuillez vous connecter pour accéder aux fonctionnalités</p>
 
     <div id="loginWindow">

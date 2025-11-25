@@ -42,7 +42,7 @@ header img{
 header button{
     border: none;
     height: 11vh;
-    width: -webkit-fill-available;
+    width: 100%;
     cursor: pointer;
 }
 
@@ -95,12 +95,38 @@ main{
     position: absolute;
     inset: 0;
     width: 100%; height: 100%;
-    z-index: 2; 
+    z-index: 2;
     display: grid;
     grid-template-columns: 3fr 3fr 3fr 1fr;
     grid-template-rows: 1fr 6fr 1fr;
     padding-right: 5vw;
 }
+
+
+#upgradesBtns{
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-area: -2 / 1 / -1 / 1;
+    align-self: end;
+}
+
+#upgradesBtns button {
+    height: 11vh;
+    border: 5px solid #aae5a4;
+    background-color: #DBFFD8;
+    box-shadow: none;
+    outline: none;
+}
+
+#upgradesBtns button:hover {
+    background-color: #688d64;
+    cursor: pointer;
+}
+
+#upgradesBtns img {
+    height: 100%;
+}
+
 
 #shop-game {
     grid-area: -2 / -3 / -1 / -1;
@@ -226,7 +252,136 @@ ul#compteurs li{
     font-size: 6vh;
 }
 
-/* #############   Settings   ################## */
+.shopCategories {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-items: flex-start;
+}
+
+.shopElements {
+    display: block;
+}
+
+.shopElements > * {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+}
+
+.shopElements img{
+    width: 80%;
+}
+
+/* achievements */
+.achievementItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* profil */
+#profilWindow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.profilMain{
+    background-color: #DBFFD8;
+}
+
+.profilStats{
+    background-color: #AAE5A4;
+}
+
+.profilStats .stats {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    align-items: center;
+    justify-items: start;
+}
+
+.profilStats .stats img {
+    min-width: 5vw;
+    width: 75%;
+    height: auto;
+}
+
+#profilInformation button{
+    background-color: #AAE5A4;
+    border: none;
+    border-radius: 12px;
+    width: 90%;
+    height: auto;
+    padding: 1vh 0;
+    margin: .5vh 0;
+}
+
+#profilInformation button#logoutBtn{
+    background-color: #FF0000;
+}
+
+#profilInformationTags > span {
+    background-color: #AAE5A4;
+    border-radius: 12px;
+    padding: 0 1vw;
+}
+
+.upgradesModals {
+    grid-area: 1/1/3/2;
+    background-color: #AAE5A4;
+}
+
+
+
+
+/* #################### Scroll ##################### */
+
+/* Conteneurs scrollables */
+
+.shopElements {
+    max-height: 56vh; /* ou la hauteur que tu veux */
+}
+
+.achievementsBody {
+    max-height: 56vh;
+}
+
+.upgradesBody {
+    max-height: 77vh;
+}
+
+
+/* Scrollbar pour Chrome, Edge, Safari */
+.scrollableClass::-webkit-scrollbar {
+    width: 12px;
+}
+
+.scrollableClass::-webkit-scrollbar-track {
+    background: #f0f0f000;
+    border-radius: 6px;
+}
+
+.scrollableClass::-webkit-scrollbar-thumb {
+    background-color: #6b6b6b;
+    border-radius: 6px;
+    border: 3px solid #f0f0f000;
+}
+
+.scrollableClass::-webkit-scrollbar-thumb:hover {
+    background-color: #a0a0a0;
+}
+
+/* Scrollbar pour Firefox */
+.scrollableClass {
+    overflow-y: auto;  /* scroll vertical uniquement */
+    padding-right: 10px; /* pour éviter que le contenu touche la scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: #6b6b6b #f0f0f000;
+}
+
+
+
+/* ############# Settings ################## */
 #settings {
     position: relative;    
     grid-area: -4 / -2 / -3 / -1;
@@ -238,24 +393,19 @@ ul#compteurs li{
 
 #settingsBtn {
     position: absolute;
+    width: 100%;
+    height: 100%;
     border: none;
+    border-radius: 23px;
     background: url('../images/icons/settings-icon.png') no-repeat center/contain;
     background-color: #D9D9D9;
     cursor: pointer;
-    border-radius: 23px;
-    width: -webkit-fill-available;
-    height: -webkit-fill-available;
 }
 
 #settingsModal {
-    background: none;
     position: absolute;
-    top: 0;
-    left: 0;
-}
-
-#settingsModal .modal-content {
-    background-color: #D9D9D9;
+    top: 1vh;
+    right: 2.49vw;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -264,6 +414,7 @@ ul#compteurs li{
     margin: 0;
     padding: 0;
     border-radius: 23px;
+    background-color: #D9D9D9;
 }
 
 #settingsModal img {
@@ -274,15 +425,16 @@ ul#compteurs li{
 
 #settingsModal button {
     border: none;
+    border-radius: 23px;
     background-color: #D9D9D9;
     cursor: pointer;
-    border-radius: 23px;
     padding: 0;
 }
 
 #settingsModal button.close {
     height: auto;
 }
+
 
 
 .green-bg{
@@ -323,3 +475,401 @@ ul#compteurs li{
     width: 35vw;
     justify-content: space-between;
 }
+
+
+/* Page principale login - centrage parfait */
+#loginPage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 77vh;
+    width: 100%;
+    padding: 1rem;
+    gap: 2vh;
+    overflow: hidden;
+}
+
+/* Message de bienvenue - plus compact */
+#welcomeMsg {
+    text-align: center;
+    font-size: 2.3vh;
+    color: #333;
+    max-width: 600px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+/* Fenêtre de connexion - dimensions optimisées */
+#loginWindow {
+    background-color: #aae5a4;
+    border-radius: 20px;
+    padding: 2rem 2.5rem;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Titre de la fenêtre - plus compact */
+#loginWindow h2 {
+    color: #fff;
+    text-align: center;
+    font-size: 4vh;
+    margin-bottom: 1.5rem;
+    margin-top: 0;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Formulaire - espacement réduit */
+#loginWindow form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Labels - plus petits */
+#loginWindow label {
+    color: #fff;
+    font-size: 2vh;
+    margin-bottom: 0.3rem;
+    display: block;
+}
+
+/* Champs de texte et mot de passe - hauteur réduite */
+#loginWindow input[type="text"],
+#loginWindow input[type="password"] {
+    width: 100%;
+    padding: 0.7rem;
+    border: none;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.9);
+    font-size: 1.8vh;
+    font-family: Arial, sans-serif;
+    transition: all 0.3s;
+}
+
+/* Focus sur les champs */
+#loginWindow input[type="text"]:focus,
+#loginWindow input[type="password"]:focus {
+    outline: none;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(170, 229, 164, 0.5);
+}
+
+/* Bouton de validation - plus compact */
+#loginWindow input[type="submit"] {
+    background-color: #8fd689;
+    border: none;
+    border-radius: 12px;
+    padding: 0.9rem;
+    font-size: 2.5vh;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 0.5rem;
+}
+
+/* Hover sur le bouton */
+#loginWindow input[type="submit"]:hover {
+    background-color: #8fd689;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* Click sur le bouton */
+#loginWindow input[type="submit"]:active {
+    transform: translateY(0);
+}
+
+/* Liens - espacement réduit */
+#loginWindow a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 1.9vh;
+    transition: all 0.2s;
+    padding: 0.3rem;
+    display: block;
+    text-align: center;
+    margin-top: 0.3rem;
+}
+
+/* Hover sur les liens */
+#loginWindow a:hover {
+    color: #8fd689;
+    transform: scale(1.05);
+}
+
+/* Dernier lien (Annuler) en gris */
+#loginWindow a:last-of-type {
+    color: #d0d0d0;
+}
+
+/* Messages d'erreur PHP - plus compacts */
+#loginWindow p[style*="color:red"],
+#loginWindow p[style*="color: red"] {
+    background-color: rgba(255, 0, 0, 0.2);
+    border: 2px solid #ff0000;
+    border-radius: 10px;
+    padding: 0.8rem;
+    margin-bottom: 1rem;
+    margin-top: 0;
+    font-size: 1.8vh;
+    text-align: center;
+}
+
+/* Responsive - petits écrans */
+@media (max-width: 768px) {
+    #loginWindow {
+        padding: 1.5rem;
+        max-width: 90%;
+    }
+    
+    #welcomeMsg {
+        font-size: 2vh;
+    }
+    
+    #loginWindow h2 {
+        font-size: 3.5vh;
+    }
+}
+
+/* Pour s'assurer que tout est visible sans scroll */
+@media (max-height: 700px) {
+    #welcomeMsg {
+        font-size: 2vh;
+        margin-bottom: 0.5vh;
+    }
+    
+    #loginWindow {
+        padding: 1.5rem 2rem;
+    }
+    
+    #loginWindow h2 {
+        font-size: 3.5vh;
+        margin-bottom: 1rem;
+    }
+    
+    #loginWindow form {
+        gap: 0.8rem;
+    }
+    
+    #loginWindow input[type="text"],
+    #loginWindow input[type="password"] {
+        padding: 0.6rem;
+    }
+    
+    #loginWindow a {
+        font-size: 1.7vh;
+        margin-top: 0.2rem;
+    }
+}
+
+/* Page principale register - centrage parfait */
+#registerPage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 77vh;
+    width: 100%;
+    padding: 1rem;
+    gap: 2vh;
+    overflow: hidden;
+}
+
+/* Message de bienvenue pour register */
+#registerPage #welcomeMsg {
+    text-align: center;
+    font-size: 2.3vh;
+    color: #333;
+    max-width: 600px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+/* Fenêtre d'inscription */
+#registerPage #loginWindow {
+    background-color: #aae5a4;
+    border-radius: 20px;
+    padding: 2rem 2.5rem;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Titre de la fenêtre register */
+#registerPage #loginWindow h2 {
+    color: #fff;
+    text-align: center;
+    font-size: 4vh;
+    margin-bottom: 1.5rem;
+    margin-top: 0;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Formulaire register - espacement réduit pour 3 champs */
+#registerPage #loginWindow form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+/* Labels register */
+#registerPage #loginWindow label {
+    color: #fff;
+    font-size: 2vh;
+    margin-bottom: 0.3rem;
+    display: block;
+}
+
+/* Champs de texte et mot de passe register */
+#registerPage #loginWindow input[type="text"],
+#registerPage #loginWindow input[type="password"] {
+    width: 100%;
+    padding: 0.7rem;
+    border: none;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.9);
+    font-size: 1.8vh;
+    font-family: Arial, sans-serif;
+    transition: all 0.3s;
+}
+
+/* Focus sur les champs register */
+#registerPage #loginWindow input[type="text"]:focus,
+#registerPage #loginWindow input[type="password"]:focus {
+    outline: none;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(170, 229, 164, 0.5);
+}
+
+/* Bouton de validation register */
+#registerPage #loginWindow input[type="submit"] {
+    background-color: #8fd689;
+    border: none;
+    border-radius: 12px;
+    padding: 0.9rem;
+    font-size: 2.5vh;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 0.5rem;
+}
+
+/* Hover sur le bouton register */
+#registerPage #loginWindow input[type="submit"]:hover {
+    background-color: #7bc475;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* Click sur le bouton register */
+#registerPage #loginWindow input[type="submit"]:active {
+    transform: translateY(0);
+}
+
+/* Liens register */
+#registerPage #loginWindow a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 1.9vh;
+    transition: all 0.2s;
+    padding: 0.3rem;
+    display: block;
+    text-align: center;
+    margin-top: 0.3rem;
+}
+
+/* Hover sur les liens register */
+#registerPage #loginWindow a:hover {
+    color: #8fd689;
+    transform: scale(1.05);
+}
+
+/* Dernier lien (Annuler) en gris register */
+#registerPage #loginWindow a:last-of-type {
+    color: #d0d0d0;
+}
+
+/* Messages d'erreur PHP register */
+#registerPage #loginWindow p[style*="color:red"],
+#registerPage #loginWindow p[style*="color: red"] {
+    background-color: rgba(255, 0, 0, 0.2);
+    border: 2px solid #ff0000;
+    border-radius: 10px;
+    padding: 0.8rem;
+    margin-bottom: 1rem;
+    margin-top: 0;
+    font-size: 1.8vh;
+    text-align: center;
+}
+
+/* Responsive - petits écrans register */
+@media (max-width: 768px) {
+    #registerPage #loginWindow {
+        padding: 1.5rem;
+        max-width: 90%;
+    }
+    
+    #registerPage #welcomeMsg {
+        font-size: 2vh;
+    }
+    
+    #registerPage #loginWindow h2 {
+        font-size: 3.5vh;
+    }
+}
+
+/* Pour s'assurer que tout est visible sans scroll register */
+@media (max-height: 700px) {
+    #registerPage #welcomeMsg {
+        font-size: 2vh;
+        margin-bottom: 0.5vh;
+    }
+    
+    #registerPage #loginWindow {
+        padding: 1.3rem 2rem;
+    }
+    
+    #registerPage #loginWindow h2 {
+        font-size: 3.5vh;
+        margin-bottom: 1rem;
+    }
+    
+    #registerPage #loginWindow form {
+        gap: 0.7rem;
+    }
+    
+    #registerPage #loginWindow input[type="text"],
+    #registerPage #loginWindow input[type="password"] {
+        padding: 0.6rem;
+    }
+    
+    #registerPage #loginWindow a {
+        font-size: 1.7vh;
+        margin-top: 0.2rem;
+    }
+}
+/* ################# DIALOGUES ################# */
+#dialogContainer {
+    width: 26vw;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 10px;
+    padding: 10px;
+    overflow-y: auto;
+    z-index: 10;
+    grid-area: 1 / 1 / 3 / 2;
+}
+
+#dialogList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dialog {
+    background: #aae5a4;
+    border-radius: 8px;
+    padding: 8px;
+}
+
+

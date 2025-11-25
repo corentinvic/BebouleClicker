@@ -1,0 +1,94 @@
+<?php
+
+include "api.php";
+
+function formatSecondsVerbose($seconds) {
+    $hours   = floor($seconds / 3600);
+    $minutes = floor(($seconds % 3600) / 60);
+    $secs    = $seconds % 60;
+
+    return "$hours h $minutes min $secs s";
+}
+
+//renvoie un dictionnaire ["nomCategorie" => [tous les elements de celle ci], ...]
+function initShopItems(){
+    $result = [];
+    $baseFolder = __DIR__ . '/assets/images/skins/'; // __DIR__ = dossier du fichier actuel
+    $allowedExtensions = ['jpg', 'jpeg', 'png'];
+
+    if (!is_dir($baseFolder)) return $result;
+
+    // Parcours les sous-dossiers
+    $categories = array_filter(scandir($baseFolder), function($d) use ($baseFolder) {
+        return $d !== '.' && $d !== '..' && is_dir($baseFolder . '/' . $d);
+    });
+
+    foreach ($categories as $category) {
+        $categoryPath = $baseFolder . '/' . $category;
+        $files = scandir($categoryPath);
+
+        $images = [];
+        foreach ($files as $file) {
+            if ($file === '.' || $file === '..') continue;
+
+            $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+            if (in_array($ext, $allowedExtensions)) {
+                // chemin relatif à la racine pour le HTML
+                $images[] = 'assets/images/skins/' . $category . '/' . $file;
+            }
+        }
+
+        $result[$category] = $images;
+    }
+
+    return $result;
+}
+
+//renvoie un dictionnaire ["obtenus"=>[], "non_obtenus" =>[]]
+function initAchievementItems($userId) {
+    global $pdo;
+    $result = ["obtenus" => [], "non-obtenus" => [], "non-reclames"=>[]];
+
+    // Tous les ID de succès obtenus par le joueur
+    $stmt = $pdo->prepare('SELECT ID_Succes FROM Joueur_Succes WHERE ID_Joueur = :id AND Claimed = 1');
+    $stmt->execute([':id' => $userId]);
+    $obtenus = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    // Tous les ID de succès obtenus mais non reclamés par le joueur
+    $stmt = $pdo->prepare('SELECT ID_Succes FROM Joueur_Succes WHERE ID_Joueur = :id AND Claimed = 0');
+    $stmt->execute([':id' => $userId]);
+    $unclaimed = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    // Tous les succès
+    $stmt = $pdo->prepare('SELECT * FROM Succes');
+    $stmt->execute();
+    $toutSucces = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    foreach ($toutSucces as $succes) {
+        if (in_array($succes["ID_Succes"], $obtenus)) {
+            $result["obtenus"][] = $succes;
+        }
+        else if (in_array($succes["ID_Succes"], $obtenus)) {
+            $result["non-reclames"][] = $succes;
+        }
+        else {
+            $result["non_obtenus"][] = $succes;
+        }
+    }
+
+    return $result;
+}
+
+function initUpgradesItems($userId, $type = "normal"){
+    global $pdo;
+
+    // Toutes les ameliorations
+    $stmt = $pdo->prepare('SELECT a.*, ja.Niveau_amelioration FROM Joueur_Amelioration ja JOIN Amelioration a ON a.ID_Amelioration = ja.ID_Amelioration WHERE ja.ID_Joueur = :id AND a.type=:type');
+    $stmt->execute([':id' => $userId, ':type' => $type]);
+    $ameliorations = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+
+    return $ameliorations;
+}
+
+?>

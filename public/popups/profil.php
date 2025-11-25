@@ -1,23 +1,59 @@
-<!-- Fenêtre modale -->
-<div id="shopModal" class="modal">
-  <div class="modal-content">
+<?php
+session_start();
+include "../popupFunctions.php";
+?>
 
-    <!-- Ici on ajoute tout ce qu'on veut mettre dans le shop -->
-    <div class="shopHeader">
-      <div id="shopIconText">
-        <img src="assets/images/icons/shop-icon.png" alt="shop-icon"/>
-        <p>SHOP</p>
-      </div>
-      <span class="shopCoinCounter">x C</span>
-      <span class="close">&times;</span>
+<div id="profilWindow" class="modal-content">
+
+  <div class="profilMain">
+    <div id="profilIconText">
+      <img src="assets/images/icons/default-pfp-icon.png" alt="pfp" />
+      <p id="pseudo">
+        <?=
+        htmlspecialchars(getUserByEmail($_SESSION["email"])["Pseudo"]);
+        ?>
+      </p>
     </div>
-    <div class="shopBody">
-      <div class="shopCategories">
+    <div id="profilInformation">
+      <?php
+      $user = getUserByEmail($_SESSION['email']);
+      $temps = (int)$user["Temps_jeu"];
+      ?>
 
+      <p>Temps de jeu : <?= formatSecondsVerbose($temps) ?></p>
+      <p>Classement : <?= 12 ?>eme</p>
+      <p>Easter eggs : <?= 12 ?></p>
+      <div id="profilInformationTags">
+        <p>Tags :</p>
+        <?php
+        $tags = getTags(getUserByEmail($_SESSION['email'])['ID_Joueur']);
+        foreach ($tags as $tag): ?>
+          <span><?= $tag ?></span>
+        <?php endforeach; ?>
       </div>
-      <div class="shopElements">
+      <form action="" method="get">
+        <button>Partager stats</button>
+        <button>Modifier profil</button>
+        <button id="logoutBtn" formaction="logout.php" type="submit">Se deconnecter</button>
+      </form>
+    </div>
+  </div>
 
-      </div>
+  <div class="profilStats">
+    <span class="close">&times;</span>
+    <div class="stats">
+      <img src="assets/images/icons/beboule.png" alt="beboule">
+      <p>Peluches : </p>
+      <img src="assets/images/icons/prestige-icon.png" alt="prestige">
+      <p>Prestiges : </p>
+      <img src="assets/images/icons/mefiance-icon.png" alt="mefiance">
+      <p>Méfiances : </p>
+      <img src="assets/images/icons/shop-icon.png" alt="shop">
+      <p>Cosmétiques : </p>
+      <img src="assets/images/icons/achievements-icon.png" alt="succes">
+      <p>Succès : </p>
+      <img src="assets/images/icons/miniGames-icon.png" alt="mini-jeux">
+      <p>Mini-jeux : </p>
     </div>
   </div>
 </div>
