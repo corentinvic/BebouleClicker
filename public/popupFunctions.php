@@ -2,7 +2,8 @@
 
 include "api.php";
 
-function formatSecondsVerbose($seconds) {
+function formatSecondsVerbose($seconds)
+{
     $hours   = floor($seconds / 3600);
     $minutes = floor(($seconds % 3600) / 60);
     $secs    = $seconds % 60;
@@ -11,7 +12,8 @@ function formatSecondsVerbose($seconds) {
 }
 
 //renvoie un dictionnaire ["nomCategorie" => [tous les elements de celle ci], ...]
-function initShopItems(){
+function initShopItems()
+{
     $result = [];
     $baseFolder = __DIR__ . '/assets/images/skins/'; // __DIR__ = dossier du fichier actuel
     $allowedExtensions = ['jpg', 'jpeg', 'png'];
@@ -19,7 +21,7 @@ function initShopItems(){
     if (!is_dir($baseFolder)) return $result;
 
     // Parcours les sous-dossiers
-    $categories = array_filter(scandir($baseFolder), function($d) use ($baseFolder) {
+    $categories = array_filter(scandir($baseFolder), function ($d) use ($baseFolder) {
         return $d !== '.' && $d !== '..' && is_dir($baseFolder . '/' . $d);
     });
 
@@ -45,9 +47,10 @@ function initShopItems(){
 }
 
 //renvoie un dictionnaire ["obtenus"=>[], "non_obtenus" =>[]]
-function initAchievementItems($userId) {
+function initAchievementItems($userId)
+{
     global $pdo;
-    $result = ["obtenus" => [], "non-obtenus" => [], "non-reclames"=>[]];
+    $result = ["obtenus" => [], "non-obtenus" => [], "non-reclames" => []];
 
     // Tous les ID de succès obtenus par le joueur
     $stmt = $pdo->prepare('SELECT ID_Succes FROM Joueur_Succes WHERE ID_Joueur = :id AND Claimed = 1');
@@ -67,11 +70,9 @@ function initAchievementItems($userId) {
     foreach ($toutSucces as $succes) {
         if (in_array($succes["ID_Succes"], $obtenus)) {
             $result["obtenus"][] = $succes;
-        }
-        else if (in_array($succes["ID_Succes"], $obtenus)) {
+        } else if (in_array($succes["ID_Succes"], $obtenus)) {
             $result["non-reclames"][] = $succes;
-        }
-        else {
+        } else {
             $result["non_obtenus"][] = $succes;
         }
     }
@@ -79,7 +80,8 @@ function initAchievementItems($userId) {
     return $result;
 }
 
-function initUpgradesItems($userId, $type = "normal"){
+function initUpgradesItems($userId, $type = "normal")
+{
     global $pdo;
 
     // Toutes les ameliorations
@@ -87,21 +89,98 @@ function initUpgradesItems($userId, $type = "normal"){
     $stmt->execute([':id' => $userId, ':type' => $type]);
     $ameliorations = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-
     return $ameliorations;
 }
 
-function slugify($str) {
+// Renvoie une liste composée des joueurs du rang $min au rang $max
+function initLeaderboard($min, $max){
+    global $pdo;
+
+    $stmt = $pdo->prepare("
+        SELECT j.*, jr.Quantite
+        FROM Joueur j
+        JOIN Joueur_Ressource jr ON j.ID_Joueur = jr.ID_Joueur
+        WHERE jr.ID_Ressource = 1
+        ORDER BY jr.Quantite DESC
+        LIMIT :offset, :limit
+    ");
+
+    // Calcul des limites
+    $offset = $min - 1;
+    $limit = $max - $min + 1;
+
+    $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+    $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function getRank($userid)
+{
+    global $pdo;
+
+    // 1) Récupérer la quantité du joueur
+    $stmt = $pdo->prepare("
+        SELECT Quantite
+        FROM Joueur_Ressource
+        WHERE ID_Joueur = :id AND ID_Ressource = 1
+    ");
+    $stmt->execute([":id" => $userid]);
+    $userValue = $stmt->fetchColumn();
+
+    if ($userValue === false) return null; // joueur introuvable
+
+    // 2) Calculer combien de joueurs ont plus de ressource que lui
+    $stmt = $pdo->prepare("
+        SELECT COUNT(*) + 1
+        FROM Joueur_Ressource
+        WHERE ID_Ressource = 1
+        AND Quantite > :q
+    ");
+    $stmt->execute([":q" => $userValue]);
+
+    $rank = $stmt->fetchColumn();
+
+    return (int)$rank;
+}
+
+
+
+
+function slugify($str)
+{
     // Tableau manuel des remplacements d'accents (fiable)
     $remplacements = array(
-        'à'=>'a','á'=>'a','â'=>'a','ã'=>'a','ä'=>'a','å'=>'a',
-        'ç'=>'c',
-        'è'=>'e','é'=>'e','ê'=>'e','ë'=>'e',
-        'ì'=>'i','í'=>'i','î'=>'i','ï'=>'i',
-        'ñ'=>'n',
-        'ò'=>'o','ó'=>'o','ô'=>'o','õ'=>'o','ö'=>'o','ø'=>'o',
-        'ù'=>'u','ú'=>'u','û'=>'u','ü'=>'u',
-        'ý'=>'y','ÿ'=>'y'
+        'à' => 'a',
+        'á' => 'a',
+        'â' => 'a',
+        'ã' => 'a',
+        'ä' => 'a',
+        'å' => 'a',
+        'ç' => 'c',
+        'è' => 'e',
+        'é' => 'e',
+        'ê' => 'e',
+        'ë' => 'e',
+        'ì' => 'i',
+        'í' => 'i',
+        'î' => 'i',
+        'ï' => 'i',
+        'ñ' => 'n',
+        'ò' => 'o',
+        'ó' => 'o',
+        'ô' => 'o',
+        'õ' => 'o',
+        'ö' => 'o',
+        'ø' => 'o',
+        'ù' => 'u',
+        'ú' => 'u',
+        'û' => 'u',
+        'ü' => 'u',
+        'ý' => 'y',
+        'ÿ' => 'y'
     );
 
     // Remplace les accents
@@ -118,6 +197,3 @@ function slugify($str) {
 
     return $str;
 }
-
-
-?>

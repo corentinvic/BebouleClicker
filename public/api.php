@@ -19,13 +19,29 @@ function getNbPeluches($userid)
     return (int)$stmt->fetchColumn();
 }
 
-function getTags($userid)
+// Renvoie soit tous les tags, soit tous les tags du joueur
+function getTags($userid = null)
 {
     global $pdo;
-    $stmt = $pdo->prepare("SELECT t.Nom_Tag FROM Joueur_Tag jt JOIN Tag t ON jt.ID_Tag = t.ID_TAG WHERE jt.ID_Joueur = :userid");
+
+    if ($userid === null) {
+        // Récupérer tous les tags
+        $stmt = $pdo->prepare("SELECT * FROM Tag");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Récupérer les tags du joueur
+    $stmt = $pdo->prepare("
+        SELECT t.*
+        FROM Joueur_Tag jt
+        JOIN Tag t ON jt.ID_Tag = t.ID_Tag
+        WHERE jt.ID_Joueur = :userid
+    ");
     $stmt->execute([":userid" => $userid]);
-    return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
+
 
 function claimAchievement($id_user, $id_succes)
 {

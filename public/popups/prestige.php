@@ -12,7 +12,7 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "prestige");
     <span class="close">&times;</span>
 
     <!-- Ameliorations -->
-    <div class="upgradesBody scrollable">
+    <div class="upgradesBody scrollableClass">
         <?php if (!empty($upgrades) && is_array($upgrades)): ?>
             <?php foreach ($upgrades as $u): ?>
                 <?php

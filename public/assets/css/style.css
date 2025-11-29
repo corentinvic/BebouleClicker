@@ -344,6 +344,42 @@ ul#compteurs li{
 }
 
 
+.ranking-modal {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.leaderboard-item {
+    display: flex;
+}
+
+.rankingHeader {
+    grid-area: 1 / 1 / 2 / 3;
+}
+
+.rankingPanel {
+    grid-area: 2 / 1 / 3 / 2;
+}
+
+.rankingFilters {
+    grid-area: 2 / 2 / 3 / 3;
+}
+
+#all-tags button {
+    border: none;
+    border-radius: 23px;
+    background-color: #AAE5A4;
+    width: auto;
+    height: auto;
+    padding: 0.4rem 1rem;
+}
+
+#all-tags button:hover {
+    background-color: #7bc475;
+    cursor: pointer;
+}
+
+
 
 /* #################### Scroll ##################### */
 
@@ -359,6 +395,10 @@ ul#compteurs li{
 
 .upgradesBody {
     max-height: 77vh;
+}
+
+.leaderboard {
+    max-height: 50vh;
 }
 
 
