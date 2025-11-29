@@ -331,6 +331,17 @@ ul#compteurs li{
     background-color: #AAE5A4;
 }
 
+.upgradeItem {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.upgradeDesc {
+    font-size: 0.5rem;
+}
 
 
 

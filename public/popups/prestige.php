@@ -9,6 +9,7 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "prestige");
 
     <span>Améliorations</span>
     <button id="prestigeUpgradesPerClicBtn">Achat d'améliorations : x1</button>
+    <span class="close">&times;</span>
 
     <!-- Ameliorations -->
     <div class="upgradesBody scrollable">
@@ -19,10 +20,12 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "prestige");
                 $id = htmlspecialchars($u['ID_Amelioration'] ?? '?');
                 $name = htmlspecialchars($u['nom_amelioration'] ?? 'Nom inconnu');
                 $desc = htmlspecialchars($u['Description'] ?? 'Aucune description');
+                $level = htmlspecialchars($u['Niveau_amelioration']);
                 ?>
                 <div id="upgrade-<?= $id ?>" class="upgradeItem">
                     <p><?= $name ?></p>
-                    <p><?= $desc ?></p>
+                    <p class="upgradeDesc"><?= $desc ?></p>
+                    <p><?= $level ?></p>
                     <button class="buy-upgrade-btn" data-id="<?= $id ?>">Acheter</button>
                 </div>
             <?php endforeach; ?>
