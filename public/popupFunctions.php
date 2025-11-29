@@ -146,9 +146,6 @@ function getRank($userid)
     return (int)$rank;
 }
 
-
-
-
 function slugify($str)
 {
     // Tableau manuel des remplacements d'accents (fiable)

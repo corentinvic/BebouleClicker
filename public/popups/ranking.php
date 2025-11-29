@@ -14,7 +14,12 @@ include "../popupFunctions.php";
   </div>
   <div class="rankingPanel">
     <div class="playerRank">
-      <p>Rang personnel : <?= htmlspecialchars(getRank(getUserByEmail($_SESSION["email"])["ID_Joueur"])) ?></p>
+      <?php 
+        $rangPerso = getRank(getUserByEmail($_SESSION["email"])["ID_Joueur"]);
+        $totalJoueurs = getNbJoueurs();
+        $pourcentage = $rangPerso/$totalJoueurs*100;
+      ?>
+      <p>Rang personnel : <?= htmlspecialchars($rangPerso) ?>/<?= htmlspecialchars($totalJoueurs) ?> (top <?= htmlspecialchars($pourcentage) ?>%)</p>
     </div>
     <div class="leaderboard scrollableClass">
       <?php

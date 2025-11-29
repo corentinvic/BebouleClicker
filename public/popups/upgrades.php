@@ -9,7 +9,7 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "normal");
 
     <span>Améliorations</span>
     <button id="baseUpgradesPerClicBtn">Achat d'améliorations : x1</button>
-    <span class="close">&times;</span>
+    <span class="close">V</span>
 
     <!-- Ameliorations -->
     <div class="upgradesBody scrollableClass">

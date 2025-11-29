@@ -42,7 +42,6 @@ function getTags($userid = null)
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-
 function claimAchievement($id_user, $id_succes)
 {
     global $pdo;
@@ -66,6 +65,12 @@ function getUserByUsername($username)
     $stmt = $pdo->prepare("SELECT * FROM joueur WHERE Pseudo = ?");
     $stmt->execute([$username]);
     return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+function getNbJoueurs(){
+    global $pdo;
+    $stmt = $pdo->query("SELECT COUNT(*) FROM Joueur");
+    return (int) $stmt->fetchColumn();
 }
 
 function generateUsername(string $prefix = 'beboule', int $maxAttempts = 1000): string

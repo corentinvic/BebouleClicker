@@ -327,8 +327,15 @@ ul#compteurs li{
 }
 
 .upgradesModals {
-    grid-area: 1/1/3/2;
+    grid-area: 1 / 1 / 3 / 2;
     background-color: #AAE5A4;
+    position: relative;
+    top: 22.6vh;
+    left: 0;
+    margin: 0;
+    padding: 0;
+    width: 30vw;
+    z-index: 100;
 }
 
 .upgradeItem {

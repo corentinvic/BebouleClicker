@@ -21,14 +21,19 @@ include "../popupFunctions.php";
       ?>
 
       <p>Temps de jeu : <?= formatSecondsVerbose($temps) ?></p>
-      <p>Classement : <?= 12 ?>eme</p>
+      <?php 
+        $rangPerso = getRank(getUserByEmail($_SESSION["email"])["ID_Joueur"]);
+        $totalJoueurs = getNbJoueurs();
+        $pourcentage = $rangPerso/$totalJoueurs*100;
+      ?>
+      <p>Rang personnel : <?= htmlspecialchars($rangPerso) ?>/<?= htmlspecialchars($totalJoueurs) ?> (top <?= htmlspecialchars($pourcentage) ?>%)</p>
       <p>Easter eggs : <?= 12 ?></p>
       <div id="profilInformationTags">
         <p>Tags :</p>
         <?php
         $tags = getTags(getUserByEmail($_SESSION['email'])['ID_Joueur']);
         foreach ($tags as $tag): ?>
-          <span><?= $tag ?></span>
+          <span><?= $tag["Nom_Tag"] ?></span>
         <?php endforeach; ?>
       </div>
       <form action="" method="get">
