@@ -7,9 +7,9 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "normal");
 
 <div class="modal-content upgradesModals">
 
+    <span class="close">V</span>
     <span>Améliorations</span>
     <button id="baseUpgradesPerClicBtn">Achat d'améliorations : x1</button>
-    <span class="close">V</span>
 
     <!-- Ameliorations -->
     <div class="upgradesBody scrollableClass">
@@ -25,7 +25,8 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "normal");
                 ?>
                 <div id="upgrade-<?= $id ?>" class="upgradeItem">
                     <p><?= $name ?></p>
-                    <p class="upgradeDesc"><?= $desc ?></p>
+                    <p class="upgradeDesc"><?= preg_split("/\(/", $desc)[0]; ?></p>
+                    <p class="upgradeDesc upgradeDescEffect">(<?= preg_split("/\(/", $desc)[1]; ?></p>
                     <img src="<?= $iconPath ?>" alt="icon">
                     <span id="upgradeBar-<?= $name ?>"></span>
                     <p><?= $level ?></p>

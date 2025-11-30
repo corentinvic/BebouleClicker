@@ -10,8 +10,38 @@ document.addEventListener("DOMContentLoaded", () => {
         upgradesBtn: { modalId: "upgradesModal", phpFile: "popups/upgrades.php" },
         prestigeBtn: { modalId: "prestigeModal", phpFile: "popups/prestige.php" },
         mefianceBtn: { modalId: "mefianceModal", phpFile: "popups/mefiance.php" },
-        rankingBtn: { modalId: "rankingModal", phpFile: "popups/ranking.php"}
+        rankingBtn: { modalId: "rankingModal", phpFile: "popups/ranking.php" }
     };
+
+    const upgradesBtns = ['upgradesBtn', 'prestigeBtn', 'mefianceBtn'];
+    const upgradesModalIds = upgradesBtns.map(b => popups[b].modalId);
+
+    // Fonction pour fermer uniquement les modals d'améliorations
+    function closeOtherUpgrades(exceptId = null) {
+        upgradesModalIds.forEach(mid => {
+            if (mid === exceptId) return;
+            const m = document.getElementById(mid);
+            if (m) m.style.display = "none";
+        });
+    }
+
+    // Fermeture de tous les modals
+    function closeAllPopUps() {
+        const upgradeModals = ["upgradesModal", "prestigeModal", "mefianceModal"];
+    
+        Object.values(popups).forEach(popup => {
+            const modal = document.getElementById(popup.modalId);
+            if (!modal) return;
+    
+            //ne pas fermer les modals d'améliorations
+            if (upgradeModals.includes(popup.modalId)) return;
+    
+            modal.style.display = "none";
+        });
+    
+        document.body.style.overflow = ""; // réactive le scroll
+    }
+    
 
     // Fonction générique pour ouvrir un popup via AJAX
     function openPopup(buttonId) {
@@ -26,19 +56,37 @@ document.addEventListener("DOMContentLoaded", () => {
             .then(html => {
                 modal.innerHTML = html;
                 modal.style.display = "block";
-                document.body.style.overflow = "hidden"; // bloque le scroll arrière-plan
+                document.body.style.overflow = "hidden";
+
+                //l'ouverture d'un menu d'amelioration ferme les autres
+                if (upgradesBtns.includes(buttonId)) {
+                    closeOtherUpgrades(popup.modalId);
+                }
 
                 //############# Ameliorations ###################
-
                 setupUpgradeButton(modal, 'baseUpgradesPerClicBtn', LS_KEYS.base);
                 setupUpgradeButton(modal, 'prestigeUpgradesPerClicBtn', LS_KEYS.prestige);
                 setupUpgradeButton(modal, 'mefianceUpgradesPerClicBtn', LS_KEYS.mefiance);
 
 
-
                 // Réattache les événements close pour le contenu chargé dynamiquement
                 modal.querySelectorAll(".close").forEach(btn => {
-                    btn.addEventListener("click", closeAllPopUps);
+                    btn.addEventListener("click", (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        // si modal d'amélioration : fermer seulement ce modal
+                        if (upgradesModalIds.includes(popup.modalId)) {
+                            modal.style.display = "none";
+                            // si plus aucun modal ouvert, restaurer scroll
+                            const stillOpen = Object.values(popups).some(p => {
+                                const m = document.getElementById(p.modalId);
+                                return m && m.style.display === 'block';
+                            });
+                            if (!stillOpen) document.body.style.overflow = "";
+                        } else {
+                            closeAllPopUps();
+                        }
+                    });
                 });
             })
             .catch(err => console.error("Erreur chargement popup :", err));
@@ -47,25 +95,30 @@ document.addEventListener("DOMContentLoaded", () => {
     // Attache les événements click pour chaque bouton
     Object.keys(popups).forEach(btnId => {
         const btn = document.getElementById(btnId);
-        if (btn) btn.addEventListener("click", () => openPopup(btnId));
+        if (btn) {
+            btn.addEventListener("click", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                openPopup(btnId);
+            });
+        }
     });
-
-    // Fonction pour fermer tous les popups
-    function closeAllPopUps() {
-        Object.values(popups).forEach(popup => {
-            const modal = document.getElementById(popup.modalId);
-            if (modal) modal.style.display = "none";
-        });
-        document.body.style.overflow = ""; // réactive le scroll
-    }
 
     // Fermeture en cliquant en dehors des popups
     window.addEventListener("click", e => {
+        let clickedNonSpecialBackdrop = false;
         Object.values(popups).forEach(popup => {
             const modal = document.getElementById(popup.modalId);
-            if (e.target === modal) closeAllPopUps();
+            if (modal && e.target === modal) {
+                if (!upgradesModalIds.includes(popup.modalId)) {
+                    clickedNonSpecialBackdrop = true;
+                }
+            }
         });
+
+        if (clickedNonSpecialBackdrop) closeAllPopUps();
     });
+
 
 
     // ######################## DIALOGUES ########################
@@ -244,33 +297,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
-    // Les multiplicateurs possibles
     const upgradesMult = [1, 10, 100, 500, -1]; // -1 = MAX
-
-    // Clés pour localStorage
     const LS_KEYS = {
         base: 'upgrades.baseMult',
         prestige: 'upgrades.prestigeMult',
         mefiance: 'upgrades.mefianceMult'
     };
 
-    // Fonction pour lire depuis localStorage avec fallback
     function readIndexFromLS(key, fallback = 0) {
         const v = localStorage.getItem(key);
-        return v === null ? fallback : parseInt(v, 10) || fallback;
+        const n = v === null ? fallback : parseInt(v, 10);
+        return (Number.isInteger(n) && n >= 0 && n < upgradesMult.length) ? n : fallback;
     }
-
-    // Fonction pour écrire dans localStorage
     function writeIndexToLS(key, idx) {
-        localStorage.setItem(key, idx);
+        localStorage.setItem(key, String(idx));
     }
 
-    // Setup d’un bouton d’upgrade
     function setupUpgradeButton(modal, btnId, lsKey) {
         const btn = modal.querySelector('#' + btnId);
         if (!btn) return;
 
+        if (btn.dataset.upgradeInit === "1") {
+            // déjà initialisé (évite double-attachement)
+            const idxExisting = readIndexFromLS(lsKey, 0);
+            btn.dataset.multIndex = String(idxExisting);
+            const vExisting = upgradesMult[idxExisting] === -1 ? 'ma' : upgradesMult[idxExisting];
+            btn.textContent = "Achat d'améliorations : " + vExisting + "x";
+            return;
+        }
+
         let idx = readIndexFromLS(lsKey, 0);
+        btn.dataset.multIndex = String(idx);
 
         const updateText = () => {
             const val = upgradesMult[idx] === -1 ? 'ma' : upgradesMult[idx];
@@ -279,11 +336,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
         updateText();
 
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
             idx = (idx + 1) % upgradesMult.length;
+            btn.dataset.multIndex = String(idx);
             writeIndexToLS(lsKey, idx);
             updateText();
         });
+
+        btn.dataset.upgradeInit = "1";
     }
+
 
 });
