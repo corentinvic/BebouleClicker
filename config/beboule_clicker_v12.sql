@@ -9,6 +9,7 @@ DROP TABLE IF EXISTS Ressource;
 DROP TABLE IF EXISTS Cosmetique;
 DROP TABLE IF EXISTS Tag;
 DROP TABLE IF EXISTS Succes;
+DROP TABLE IF EXISTS Highscore;
 
 DROP TABLE IF EXISTS Joueur;
 
@@ -98,50 +99,33 @@ CREATE TABLE IF NOT EXISTS Joueur_Succes(
 	CONSTRAINT FK_Succes_Joueur_Succes FOREIGN KEY (ID_Succes) REFERENCES Succes(ID_Succes)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-
+CREATE TABLE IF NOT EXISTS Highscore(
+    ID_Joueur INT,
+	MiniJeu VARCHAR(50),
+    Score INT DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
 -- ###################################
 -- ########     Triggers    ##########
 -- ###################################
 
--- DROP TRIGGER IF EXISTS trg_after_insert_joueur;
--- DELIMITER $$
 
--- CREATE TRIGGER trg_after_insert_joueur
--- AFTER INSERT ON Joueur
--- FOR EACH ROW
--- BEGIN
---   /* -----------------------------------------
---      Initialisation des AMÉLIORATIONS
---      ----------------------------------------- */
---   INSERT IGNORE INTO Joueur_Amelioration (ID_Joueur, ID_Amelioration, Niveau_amelioration)
---     SELECT NEW.ID_Joueur, a.ID_Amelioration, 0
---     FROM Amelioration AS a;
+DROP TRIGGER IF EXISTS initJoueur;
+DELIMITER $$
 
+CREATE TRIGGER initJoueur
+AFTER INSERT ON Joueur
+FOR EACH ROW
+BEGIN
+    INSERT INTO Joueur_Ressource (ID_Joueur, ID_Ressource, Quantite)
+    SELECT NEW.ID_Joueur, ID_Ressource, 0 FROM Ressource;
 
---   /* -----------------------------------------
---      Initialisation des RESSOURCES
---      (ex : joueur commence à 0 de tout)
---      ----------------------------------------- */
---   INSERT IGNORE INTO Joueur_Ressource (ID_Joueur, ID_Ressource, Quantite)
---     SELECT NEW.ID_Joueur, r.ID_Ressource, 0
---     FROM Ressource AS r;
+    INSERT INTO Joueur_Amelioration (ID_Joueur, ID_Amelioration, Niveau_amelioration)
+    SELECT NEW.ID_Joueur, ID_Amelioration, 0 FROM Amelioration;
+END$$
 
-
---   /* -----------------------------------------
---      Initialisation des COSMÉTIQUES 
---      (exemple : les débloqués = 0)
---      ----------------------------------------- */
---   INSERT IGNORE INTO Joueur_Cosmetique (ID_Joueur, ID_Cosmetique, Debloque)
---     SELECT NEW.ID_Joueur, c.ID_Cosmetique, 0
---     FROM Cosmetique AS c;
-
--- END$$
-
--- DELIMITER ;
-
-
+DELIMITER ;
 
 
 

@@ -42,6 +42,10 @@ function getTags($userid = null)
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
+// function getHighScore($userid, $game){
+//     global $pdo;
+// }
+
 function claimAchievement($id_user, $id_succes)
 {
     global $pdo;
@@ -226,21 +230,22 @@ function handleSignIn(?string $username, string $email, string $password): array
         ]);
         $newId = (int)$pdo->lastInsertId();
 
-        // initialisation ressource
-        $stmt = $pdo->query('SELECT ID_Ressource FROM ressource ORDER BY ID_Ressource ASC');
-        $ressource = $stmt->fetchAll(PDO::FETCH_COLUMN);
-        foreach ($ressource as $ressid) {
-            $stmtIns = $pdo->prepare('INSERT INTO joueur_ressource (ID_Joueur, ID_Ressource, Quantite) VALUES (:userid, :ressid, 0)');
-            $stmtIns->execute([':userid' => $newId, ':ressid' => $ressid]);
-        }
+        //deprecated => remplacé par un trigger directement dans la BDD
+        // // initialisation ressource
+        // $stmt = $pdo->query('SELECT ID_Ressource FROM ressource ORDER BY ID_Ressource ASC');
+        // $ressource = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        // foreach ($ressource as $ressid) {
+        //     $stmtIns = $pdo->prepare('INSERT INTO joueur_ressource (ID_Joueur, ID_Ressource, Quantite) VALUES (:userid, :ressid, 0)');
+        //     $stmtIns->execute([':userid' => $newId, ':ressid' => $ressid]);
+        // }
 
-        // initialisation améliorations
-        $stmt = $pdo->query('SELECT ID_Amelioration FROM amelioration ORDER BY ID_Amelioration ASC');
-        $ameliorations = $stmt->fetchAll(PDO::FETCH_COLUMN);
-        foreach ($ameliorations as $upgradeid) {
-            $stmtIns = $pdo->prepare('INSERT INTO joueur_amelioration (ID_Joueur, ID_Amelioration, Niveau_Amelioration) VALUES (:userid, :upgradeid, 0)');
-            $stmtIns->execute([':userid' => $newId, ':upgradeid' => $upgradeid]);
-        }
+        // // initialisation améliorations
+        // $stmt = $pdo->query('SELECT ID_Amelioration FROM amelioration ORDER BY ID_Amelioration ASC');
+        // $ameliorations = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        // foreach ($ameliorations as $upgradeid) {
+        //     $stmtIns = $pdo->prepare('INSERT INTO joueur_amelioration (ID_Joueur, ID_Amelioration, Niveau_Amelioration) VALUES (:userid, :upgradeid, 0)');
+        //     $stmtIns->execute([':userid' => $newId, ':upgradeid' => $upgradeid]);
+        // }
 
         $user = ['ID_Joueur' => $newId, 'Mail' => $email];
         loginUser($user);

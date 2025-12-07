@@ -28,20 +28,20 @@ document.addEventListener("DOMContentLoaded", () => {
     // Fermeture de tous les modals
     function closeAllPopUps() {
         const upgradeModals = ["upgradesModal", "prestigeModal", "mefianceModal"];
-    
+
         Object.values(popups).forEach(popup => {
             const modal = document.getElementById(popup.modalId);
             if (!modal) return;
-    
+
             //ne pas fermer les modals d'améliorations
             if (upgradeModals.includes(popup.modalId)) return;
-    
+
             modal.style.display = "none";
         });
-    
+
         document.body.style.overflow = ""; // réactive le scroll
     }
-    
+
 
     // Fonction générique pour ouvrir un popup via AJAX
     function openPopup(buttonId) {
@@ -347,6 +347,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
         btn.dataset.upgradeInit = "1";
     }
-
-
 });
+
+
+// ############## Password show/hide #####################
+try {
+    const togglePwd = document.getElementById("togglePwd");
+    const pwdTxt = document.getElementById("passwordTxt");
+
+    togglePwd.addEventListener("click", () => {
+        if (pwdTxt.getAttribute("type") === "text") {
+            pwdTxt.setAttribute("type", "password");
+            togglePwd.classList.remove("fa-eye");
+            togglePwd.classList.add("fa-eye-slash");
+        }
+        else {
+            pwdTxt.setAttribute("type", "text");
+            togglePwd.classList.remove("fa-eye-slash");
+            togglePwd.classList.add("fa-eye");
+        }
+    });
+
+} catch (error) {
+
+}

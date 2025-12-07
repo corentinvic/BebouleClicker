@@ -46,6 +46,29 @@ function initShopItems()
     return $result;
 }
 
+function initMiniGamesItems()
+{
+    $result = [];
+    $baseFolder = __DIR__ . '/assets/images/icons/games-icons/';
+    $allowedExtensions = ['jpg', 'jpeg', 'png'];
+
+    if (!is_dir($baseFolder)) return $result;
+
+    $files = scandir($baseFolder);
+
+    foreach ($files as $file) {
+        if ($file === '.' || $file === '..') continue;
+
+        $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        if (in_array($ext, $allowedExtensions)) {
+            // chemin relatif à la racine pour le HTML
+            $result[] = 'assets/images/icons/games-icons/' . $file;
+        }
+    }
+
+    return $result;
+}
+
 //renvoie un dictionnaire ["obtenus"=>[], "non_obtenus" =>[]]
 function initAchievementItems($userId)
 {
@@ -93,7 +116,8 @@ function initUpgradesItems($userId, $type = "normal")
 }
 
 // Renvoie une liste composée des joueurs du rang $min au rang $max
-function initLeaderboard($min, $max){
+function initLeaderboard($min, $max)
+{
     global $pdo;
 
     $stmt = $pdo->prepare("

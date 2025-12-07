@@ -272,6 +272,35 @@ ul#compteurs li{
     width: 80%;
 }
 
+/*minigames*/
+.miniGamesElements {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    align-items: center;
+}
+
+.minigames-element {
+    width: 33%;
+    height: 33%;
+    background-color: #938a5950;
+}
+
+.miniGamesElements img {
+    width: 90%;
+    height: auto;
+}
+
+.minigames-element button {
+    background-color: #aae5a4;
+}
+
+.minigames-element button:hover {
+    background-color: #7bc475;
+    cursor: pointer;
+}
+
 /* achievements */
 .achievementItem {
     display: flex;
@@ -692,6 +721,21 @@ ul#compteurs li{
     font-size: 1.8vh;
     text-align: center;
 }
+
+.passwordBox {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.passwordBox i {
+    position: absolute;
+    right: -13px;
+    bottom: 7px;
+    cursor: pointer;
+    color: #444;
+}
+
 
 /* Responsive - petits écrans */
 @media (max-width: 768px) {
