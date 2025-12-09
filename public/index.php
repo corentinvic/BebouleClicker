@@ -53,9 +53,6 @@ include "./includes/header.php";
 
   </div>
 </main>
-<div id="eventGifJaloux">
-    <img id="gifJaloux" src="assets/images/Evenement/Thanoux_coming.gif" alt="gif event">
-</div>
 </body>
 
 </html>

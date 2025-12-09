@@ -273,27 +273,34 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    function startGifEvent() {
-        if (eventRunning) 
-            return;
-        eventRunning = true;
-    const gifDiv = document.getElementById("eventGifJaloux");
+   function startGifEvent() {
+    if (eventRunning) return;
+    eventRunning = true;
+
+    const gifDiv = document.createElement("div");
+    gifDiv.id = "eventGifJaloux";
+    document.body.appendChild(gifDiv);
+
+    const gif = document.createElement("img");
+    gif.src = "assets/images/Evenement/Thanoux_coming.gif";
+    gif.alt = "gif event";
+    gifDiv.appendChild(gif);
+
     gifDiv.style.display = "flex";
 
-    const duration = 6000; // 6 secondes avant que les têtes tombent
+    const duration = 6000; // 6 secondes avant la pluie de têtes
     setTimeout(() => {
-        gifDiv.style.display = "none";
+        gifDiv.remove(); 
         startFallingHeads();
     }, duration);
-    }
+}
 
-    function startFallingHeads() {
-
+function startFallingHeads() {
     headsClicked = 0;
-    const eventDuration = 6000; // 6 sec de pluie
-    const spawnRate = 300; // une tête chaque 300ms
+    const eventDuration = 6000; // durée de l'event
+    const spawnRate = 300; // intervalle entre les têtes
 
-    let interval = setInterval(() => spawnHead(), spawnRate);
+    const interval = setInterval(spawnHead, spawnRate);
 
     setTimeout(() => {
         clearInterval(interval);
@@ -301,47 +308,43 @@ document.addEventListener("DOMContentLoaded", () => {
     }, eventDuration);
 }
 
-    function spawnHead() {
+function spawnHead() {
+    const head = document.createElement("img");
+    head.src = "assets/images/Evenement/Jaloux.png";
+    head.classList.add("falling-head"); 
+    head.style.left = Math.random() * 90 + "vw"; // position aléatoire de spawn des têtes
 
-        const head = document.createElement("img");
-        head.src = "assets/images/Evenement/Jaloux.png";
-        head.classList.add("falling-head");
+    // Vitesse aléatoire ()
+    const speed = 2 + Math.random() * 3;
+    head.style.transition = `top ${speed}s linear`;
+    document.body.appendChild(head);
 
-        head.style.left = Math.random() * 90 + "vw";
-
-    // vitesse random entre 2 et 5 secondes
-        const speed = 2 + Math.random() * 3;
-        head.style.transition = `top ${speed}s linear`;
-        document.body.appendChild(head);
-
-        setTimeout(() => {
-        head.style.top = "110vh";
-        }, 50);
-
-        head.onclick = () => {
-            headsClicked++;
-            head.remove();
-        };
-
-        // Auto-remove quand la tête a fini de tomber
-        setTimeout(() => head.remove(), speed * 1000 + 200);
-    }
-
-    function endEvent() {
-    const needed = 12;
-        if (headsClicked >= needed) {
-            activateBonus();
-        }
-    eventRunning = false;
-    }
-
-    function activateBonus() {
-    clickMultiplier = 2;
 
     setTimeout(() => {
-        clickMultiplier = 1;
-    }, 12000); // 12 sec de bonus
-    }
+        head.style.top = "110vh";
+    }, 50);
+
+    // Clique sur la tête
+    head.onclick = () => {
+        headsClicked++;
+        head.remove();
+    };
+
+    // Retire automatiquement la tête
+    setTimeout(() => head.remove(), speed * 1000 + 200);
+}
+
+function endEvent() {
+    const needed = 12; // nombre de têtes à cliquer pour bonus
+    if (headsClicked >= needed) activateBonus();
+    eventRunning = false;
+}
+
+function activateBonus() {
+    clickMultiplier = 2;
+    setTimeout(() => clickMultiplier = 1, 12000); // 12s bonus
+}
+
 
     //############# Clic sur beboule ############
     const clickableBeboule = document.getElementById("clickableBeboule");

@@ -994,7 +994,7 @@ ul#compteurs li{
 }
 
 /* GIF de Jaloux plein écran */
-#eventGif {
+#eventGifJaloux {
     position: fixed;
     top: 0;
     left: 0;
