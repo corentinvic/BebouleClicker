@@ -336,12 +336,15 @@ function spawnHead() {
 
     // Clique sur la tête
     const removeHead =() => {
-        headsClicked ++;
-        head.remove();
+        if(!head.dataset.clicked){
+            headsClicked ++;
+            head.dataset.clicked="1";
+            head.remove();
+        }
     }
     head.addEventListener("mousedown",removeHead);
     head.addEventListener("touchstart",removeHead);
-    
+
     // Retire automatiquement la tête
     setTimeout(() => head.remove(), speed * 1000 + 200);
 }
