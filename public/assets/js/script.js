@@ -252,6 +252,96 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+        //############# Evenement ###################
+    let eventUnlocked = false;
+    let eventRunning = false;
+    let headsClicked = 0;
+    let clickMultiplier = 1;
+
+        /* ---- Déclenchement du dialogue à 350 ---- */
+    function checkEventUnlock() {
+        if (counter >= 350 && !eventUnlocked) {
+            eventUnlocked = true;
+            setTimeout(() => {
+                jouerDialogueAvecDelai(dialogueEvenement.event_start);
+            }, 50);
+            const delay = dialogueEvenement.event_start.length * 3000;
+            setTimeout(() => {
+                startGifEvent();
+            }, delay);
+        }
+    }
+
+
+    function startGifEvent() {
+        if (eventRunning) 
+            return;
+        eventRunning = true;
+    const gifDiv = document.getElementById("eventGifJaloux");
+    gifDiv.style.display = "flex";
+
+    const duration = 6000; // 6 secondes avant que les têtes tombent
+    setTimeout(() => {
+        gifDiv.style.display = "none";
+        startFallingHeads();
+    }, duration);
+    }
+
+    function startFallingHeads() {
+
+    headsClicked = 0;
+    const eventDuration = 6000; // 6 sec de pluie
+    const spawnRate = 300; // une tête chaque 300ms
+
+    let interval = setInterval(() => spawnHead(), spawnRate);
+
+    setTimeout(() => {
+        clearInterval(interval);
+        endEvent();
+    }, eventDuration);
+}
+
+    function spawnHead() {
+
+        const head = document.createElement("img");
+        head.src = "assets/images/Evenement/Jaloux.png";
+        head.classList.add("falling-head");
+
+        head.style.left = Math.random() * 90 + "vw";
+
+    // vitesse random entre 2 et 5 secondes
+        const speed = 2 + Math.random() * 3;
+        head.style.transition = `top ${speed}s linear`;
+        document.body.appendChild(head);
+
+        setTimeout(() => {
+        head.style.top = "110vh";
+        }, 50);
+
+        head.onclick = () => {
+            headsClicked++;
+            head.remove();
+        };
+
+        // Auto-remove quand la tête a fini de tomber
+        setTimeout(() => head.remove(), speed * 1000 + 200);
+    }
+
+    function endEvent() {
+    const needed = 12;
+        if (headsClicked >= needed) {
+            activateBonus();
+        }
+    eventRunning = false;
+    }
+
+    function activateBonus() {
+    clickMultiplier = 2;
+
+    setTimeout(() => {
+        clickMultiplier = 1;
+    }, 12000); // 12 sec de bonus
+    }
 
     //############# Clic sur beboule ############
     const clickableBeboule = document.getElementById("clickableBeboule");
@@ -357,95 +447,5 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.dataset.upgradeInit = "1";
     }
 
-        //############# Evenement ###################
-    let eventUnlocked = false;
-    let eventRunning = false;
-    let headsClicked = 0;
-    let clickMultiplier = 1;
-
-        /* ---- Déclenchement du dialogue à 350 ---- */
-    function checkEventUnlock() {
-        if (counter >= 350 && !eventUnlocked) {
-            eventUnlocked = true;
-            setTimeout(() => {
-                jouerDialogueAvecDelai(dialogueEvenement.event_start);
-            }, 50);
-            const delay = dialogueEvenement.event_start.length * 3000;
-            setTimeout(() => {
-                startGifEvent();
-            }, delay);
-        }
-    }
-
-
-    function startGifEvent() {
-        if (eventRunning) 
-            return;
-        eventRunning = true;
-    const gifDiv = document.getElementById("eventGifJaloux");
-    gifDiv.style.display = "flex";
-
-    const duration = 6000; // 6 secondes avant que les têtes tombent
-    setTimeout(() => {
-        gifDiv.style.display = "none";
-        startFallingHeads();
-    }, duration);
-    }
-
-    function startFallingHeads() {
-
-    headsClicked = 0;
-    const eventDuration = 6000; // 6 sec de pluie
-    const spawnRate = 300; // une tête chaque 300ms
-
-    let interval = setInterval(() => spawnHead(), spawnRate);
-
-    setTimeout(() => {
-        clearInterval(interval);
-        endEvent();
-    }, eventDuration);
-}
-
-    function spawnHead() {
-
-        const head = document.createElement("img");
-        head.src = "assets/images/Evenement/Jaloux.png";
-        head.classList.add("falling-head");
-
-        head.style.left = Math.random() * 90 + "vw";
-
-    // vitesse random entre 2 et 5 secondes
-        const speed = 2 + Math.random() * 3;
-        head.style.transition = `top ${speed}s linear`;
-        document.body.appendChild(head);
-
-        setTimeout(() => {
-        head.style.top = "110vh";
-        }, 50);
-
-        head.onclick = () => {
-            headsClicked++;
-            head.remove();
-        };
-
-        // Auto-remove quand la tête a fini de tomber
-        setTimeout(() => head.remove(), speed * 1000 + 200);
-    }
-
-    function endEvent() {
-    const needed = 12;
-        if (headsClicked >= needed) {
-            activateBonus();
-        }
-    eventRunning = false;
-    }
-
-    function activateBonus() {
-    clickMultiplier = 2;
-
-    setTimeout(() => {
-        clickMultiplier = 1;
-    }, 12000); // 12 sec de bonus
-    }
 
 });
