@@ -42,9 +42,55 @@ function getTags($userid = null)
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// function getHighScore($userid, $game){
-//     global $pdo;
-// }
+function setHighScore($userid, $game, $score)
+{
+    global $pdo;
+
+    $minijeux = ["angrybird", "doodlejump"];
+    if (!in_array($game, $minijeux)) {
+        return;
+    }
+
+    $stmt = $pdo->prepare("
+        INSERT INTO Highscore (ID_Joueur, MiniJeu, Score)
+        VALUES (:uid, :game, :score)
+        ON DUPLICATE KEY UPDATE Score = GREATEST(Score, VALUES(Score))
+    ");
+    return $stmt->execute([":score" => $score, ":userid" => $userid, ":game" => $game]);
+}
+
+function getHighScore($userid)
+{
+    global $pdo;
+
+    $minijeux = ["angrybird", "doodlejump"];
+
+    $stmt = $pdo->prepare("SELECT MiniJeu, Score FROM Highscore WHERE ID_Joueur = :userid");
+    $stmt->execute([
+        ':userid' => $userid
+    ]);
+
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    // Tableau final : MiniJeu -> Score
+    $highscores = [];
+
+    // Remplir les scores existants
+    foreach ($rows as $row) {
+        $highscores[$row['MiniJeu']] = $row['Score'];
+    }
+
+    // Ajouter les jeux manquants avec score = 0
+    foreach ($minijeux as $jeu) {
+        if (!isset($highscores[$jeu])) {
+            $highscores[$jeu] = 0;
+        }
+    }
+
+    return $highscores;
+}
+
+
 
 function claimAchievement($id_user, $id_succes)
 {
@@ -71,7 +117,8 @@ function getUserByUsername($username)
     return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
-function getNbJoueurs(){
+function getNbJoueurs()
+{
     global $pdo;
     $stmt = $pdo->query("SELECT COUNT(*) FROM Joueur");
     return (int) $stmt->fetchColumn();

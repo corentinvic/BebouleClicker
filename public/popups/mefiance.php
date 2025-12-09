@@ -24,8 +24,21 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "mefiance");
                 ?>
                 <div id="upgrade-<?= $id ?>" class="upgradeItem">
                     <p><?= $name ?></p>
-                    <p class="upgradeDesc"><?= preg_split("/\(/", $desc)[0]; ?></p>
-                    <p class="upgradeDesc upgradeDescEffect">(<?= preg_split("/\(/", $desc)[1]; ?></p>
+                    <?php
+                    $parts = preg_split('/\(/', $desc, 2); // on coupe en max 2 morceaux
+
+                    $before = trim($parts[0]);                  // avant les parenthèses
+                    $inside = isset($parts[1])
+                        ? '(' . rtrim($parts[1], ')') . ')'    // on referme la parenthèse proprement
+                        : '';                                   // si rien -> vide
+                    ?>
+                    <p class="upgradeDesc">
+                        <?= $before !== '' ? htmlspecialchars($before) : "Rien" ?>
+                    </p>
+
+                    <p class="upgradeDesc upgradeDescEffect">
+                        <?= htmlspecialchars($inside) ?>
+                    </p>
                     <p><?= $level ?></p>
                     <button class="buy-upgrade-btn" data-id="<?= $id ?>">Acheter</button>
                 </div>
