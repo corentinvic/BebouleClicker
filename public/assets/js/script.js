@@ -143,6 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
             "Il arrive !"
         ]
     };
+    const paliers = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
     const dialoguesParPalier = {
         [paliers[0]]: [
             paliers[0] + " peluches… ma gloire revient ! Jaloux doit déjà me regarder depuis sa salle 10.",
