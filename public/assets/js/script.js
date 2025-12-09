@@ -232,6 +232,9 @@ document.addEventListener("DOMContentLoaded", () => {
         afficherSuivant();
     }
     // Vérifie si on doit déclencher un palier
+
+    let dialogueEnCours = false;
+
     function vérifierDialogue(totalPeluches) {
         const paliers = Object.keys(dialoguesParPalier).map(Number).sort((a, b) => a - b);
 
@@ -246,10 +249,17 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             //  Cas 2 : atteinte de palier animation
-            if (totalPeluches === palier && !paliersDéjàDéclenchés.has(palier)) {
+             if (totalPeluches === palier && !paliersDéjàDéclenchés.has(palier)) {
+                if (!dialogueEnCours) { 
+                dialogueEnCours = true;
                 jouerDialogueAvecDelai([...dialoguesParPalier[palier]]);
+                setTimeout(() => { 
+                    dialogueEnCours = false; 
+                },
+                dialoguesParPalier[palier].length * 3000);
                 paliersDéjàDéclenchés.add(palier);
             }
+        }
         }
     }
 
@@ -320,17 +330,18 @@ function spawnHead() {
     head.style.transition = `top ${speed}s linear`;
     document.body.appendChild(head);
 
-
     setTimeout(() => {
         head.style.top = "110vh";
     }, 50);
 
     // Clique sur la tête
-    head.onclick = () => {
-        headsClicked++;
+    const removeHead =() => {
+        headsClicked ++;
         head.remove();
-    };
-
+    }
+    head.addEventListener("mousedown",removeHead);
+    head.addEventListener("touchstart",removeHead);
+    
     // Retire automatiquement la tête
     setTimeout(() => head.remove(), speed * 1000 + 200);
 }
