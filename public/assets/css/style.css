@@ -949,4 +949,25 @@ ul#compteurs li{
     padding: 8px;
 }
 
+/* GIF de Jaloux plein écran */
+#eventGif {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+}
 
+/* Têtes de Jaloux qui tombent */
+.falling-head {
+    position: fixed;
+    top: -120px;
+    width: 80px;
+    pointer-events: auto;
+    z-index: 9999;
+}
