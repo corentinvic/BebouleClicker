@@ -1015,3 +1015,375 @@ ul#compteurs li{
     pointer-events: auto;
     z-index: 9999;
 }
+
+/* ############# Shop Modal Redesign ############## */
+
+#shopModal .modal-content {
+    background-color: #C4B587;
+    padding: 0px;
+    border-radius: 15px;
+    border: 4px solid #8B7845;
+}
+
+/* Header du shop - Style beige/doré */
+.shopHeader {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    background-color: #9B8B5C;
+    display: flex;
+    flex-direction: row;
+    align-content: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 0 2em;
+    height: 14vh;
+    border-bottom: 3px solid #8B7845;
+}
+
+.shopHeader #shopIconText {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    font-size: 7vh;
+    color: #2C2416;
+    gap: 1vw;
+}
+
+.shopHeader img {
+    height: 8vh;
+    margin: 0;
+}
+
+/* Compteur de pièces avec icône */
+.shopHeader .shopCoinCounter {
+    background-color: rgba(44, 36, 22, 0.4);
+    padding: 0.8vh 1.5vw;
+    border-radius: 20px;
+    font-size: 5vh;
+    color: #FFD700;
+    display: flex;
+    align-items: center;
+    gap: 0.5vw;
+    font-weight: bold;
+    border: 2px solid rgba(139, 120, 69, 0.5);
+}
+
+/* Bouton fermer */
+.shopHeader .close {
+    font-size: 8vh;
+    line-height: 8vh;
+    height: 8vh;
+    color: #2C2416;
+    transition: transform 0.2s;
+}
+
+.shopHeader .close:hover {
+    transform: scale(1.1);
+    color: #000;
+}
+
+/* Container pour les catégories avec flèches */
+.shopCategoriesWrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 2vh;
+    border-bottom: 3px solid #8B7845;
+    padding-bottom: 0;
+}
+
+/* Flèches de navigation */
+.categoryArrow {
+    background-color: rgba(155, 139, 92, 0.8);
+    border: 2px solid #8B7845;
+    color: #2C2416;
+    font-size: 3vh;
+    width: 4vh;
+    height: 5vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s;
+    user-select: none;
+    flex-shrink: 0;
+}
+
+.categoryArrow:hover {
+    background-color: #9B8B5C;
+    transform: scale(1.1);
+}
+
+.categoryArrow.disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.categoryArrow.left {
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+    border-right: none;
+}
+
+.categoryArrow.right {
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+    border-left: none;
+}
+
+/* Container scrollable pour les catégories */
+.shopCategories {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.5vw;
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-behavior: smooth;
+    padding: 0 0.5vw 0.5vh 0.5vw;
+    border-bottom: 3px solid #8B7845;
+    margin-bottom: 2vh;
+}
+
+/* Scrollbar personnalisée pour les catégories */
+.shopCategories::-webkit-scrollbar {
+    height: 8px;
+}
+
+.shopCategories::-webkit-scrollbar-track {
+    background: rgba(44, 36, 22, 0.2);
+    border-radius: 6px;
+}
+
+.shopCategories::-webkit-scrollbar-thumb {
+    background-color: #8B7845;
+    border-radius: 6px;
+    border: 2px solid rgba(44, 36, 22, 0.1);
+}
+
+.shopCategories::-webkit-scrollbar-thumb:hover {
+    background-color: #9B8B5C;
+}
+
+/* Pour Firefox */
+.shopCategories {
+    scrollbar-width: thin;
+    scrollbar-color: #8B7845 rgba(44, 36, 22, 0.2);
+}
+
+/* Styles améliorés pour la catégorie active */
+
+.shopCategoryName {
+    background-color: rgba(155, 139, 92, 0.6);
+    padding: 1vh 2vw;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    font-size: 3vh;
+    color: #2C2416;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 2px solid #8B7845;
+    border-bottom: none;
+    margin: 0;
+    white-space: nowrap;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.shopCategoryName:hover {
+    background-color: rgba(155, 139, 92, 0.9);
+    transform: translateY(-3px);
+}
+
+/* Style pour la catégorie active - couleur plus claire et plus visible */
+.shopCategoryName.active {
+    background-color: #D4C59A; /* Couleur beige clair */
+    font-weight: bold;
+    transform: translateY(0);
+    border-color: #A69665;
+    box-shadow: inset 0 -3px 0 #A69665;
+    color: #1A1510;
+}
+
+.shopCategoryName.active::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background-color: #C4B587;
+}
+
+/* Masquer toutes les catégories par défaut */
+.shopCategoryElements {
+    display: none !important;
+}
+
+.shopCategoryElements.visible {
+    display: grid !important;
+}
+
+
+/* Corps du shop */
+.shopBody {
+    background-color: #C4B587;
+    padding: 1.5em;
+    height: calc(83vh - 14vh - 40px);
+}
+
+/* Éléments du shop */
+.shopElements {
+    background-color: rgba(155, 139, 92, 0.3);
+    border-radius: 10px;
+    max-height: calc(83vh - 14vh - 40px - 8vh);
+    overflow-y: auto;
+}
+
+.shopCategoryElements {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2vh 1vw;
+    padding: 1vh;
+}
+
+/* Items individuels */
+.shop-item {
+    width: 100%;
+    height: auto;
+    padding: 1.5vh;
+    background-color: rgba(196, 181, 135, 0.6);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 3px solid rgba(139, 120, 69, 0.5);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.shop-item:hover {
+    transform: translateY(-5px) scale(1.05);
+    background-color: rgba(196, 181, 135, 0.9);
+    border-color: #8B7845;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+/* Point d'interrogation dans les catégories */
+.shopCategoryName[data-category="?"] {
+    background-color: rgba(255, 215, 0, 0.3);
+    font-weight: bold;
+    font-size: 4vh;
+}
+
+.shopCategoryName[data-category="?"]:hover {
+    background-color: rgba(255, 215, 0, 0.5);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .shopCategoryElements {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .shopCategoryElements {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .shopCategoryName {
+        font-size: 2.5vh;
+        padding: 0.8vh 1.5vw;
+    }
+}
+
+/* Prix des items - À ajouter sous chaque image si nécessaire */
+.shop-item-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.shop-item-price {
+    background-color: rgba(44, 36, 22, 0.7);
+    color: #FFD700;
+    padding: 0.5vh 1vw;
+    border-radius: 10px;
+    font-size: 2.5vh;
+    margin-top: 1vh;
+    font-weight: bold;
+}
+
+/* Scrollbar personnalisée pour le shop */
+.shopElements::-webkit-scrollbar {
+    width: 12px;
+}
+
+.shopElements::-webkit-scrollbar-track {
+    background: rgba(44, 36, 22, 0.2);
+    border-radius: 6px;
+}
+
+.shopElements::-webkit-scrollbar-thumb {
+    background-color: #8B7845;
+    border-radius: 6px;
+    border: 2px solid rgba(44, 36, 22, 0.2);
+}
+
+.shopElements::-webkit-scrollbar-thumb:hover {
+    background-color: #9B8B5C;
+}
+
+/* Pour Firefox */
+.shopElements {
+    scrollbar-width: thin;
+    scrollbar-color: #8B7845 rgba(44, 36, 22, 0.2);
+}
+
+/* Point d'interrogation dans les catégories */
+.shopCategoryName[data-category="?"] {
+    background-color: rgba(255, 215, 0, 0.3);
+    font-weight: bold;
+    font-size: 4vh;
+}
+
+.shopCategoryName[data-category="?"]:hover {
+    background-color: rgba(255, 215, 0, 0.5);
+}
+
+/* Animation pour l'ouverture du shop */
+@keyframes shopSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#shopModal.show .modal-content {
+    animation: shopSlideIn 0.3s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .shopCategoryElements {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .shopCategoryElements {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .shopCategoryName {
+        font-size: 2.5vh;
+        padding: 0.8vh 1.5vw;
+    }
+}

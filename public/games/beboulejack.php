@@ -44,7 +44,7 @@
             width: 80px;
             height: 80px;
             margin-bottom: 10px;
-            filter: drop-shadow(0 4px 8px rgba(170, 229, 164, 0.5));
+            filter: drop-shadow(0 4px 8px rgba(255, 255, 255, 1));
         }
 
         h1 {
@@ -187,9 +187,9 @@
 <body>
     <div class="game-container">
         <div class="headerbj">
-            <img src="assets/images/icons/beboule.png" alt="Beboule" class="logo" onerror="this.style.display='none'" id="logo-img">
+            <img src="../assets/images/icons/beboule.png" alt="Beboule" class="logo" onerror="this.style.display='none'" id="logo-img">
             <h1>Blackjack</h1>
-            <img src="assets/images/icons/beboule.png" alt="Beboule" class="logo" onerror="this.style.display='none'" id="logo-img">
+            <img src="../assets/images/icons/beboule.png" alt="Beboule" class="logo" onerror="this.style.display='none'" id="logo-img">
         </div>
 
         <div class="game-board">
@@ -228,10 +228,10 @@
         let gameStarted = false;
 
         const suits = [
-            { name: 'pique', img: 'assets/images/icons/beboulepique.png' },
-            { name: 'coeur', img: 'assets/images/icons/beboulecoeur.png' },
-            { name: 'carreau', img: 'assets/images/icons/beboulecarreau.png' },
-            { name: 'trefle', img: 'assets/images/icons/bebouletrefle.png' }
+            { name: 'pique', img: '../assets/images/icons/carte/bebouletrefle.png' },
+            { name: 'coeur', img: '../assets/images/icons/carte/beboulecoeur.png' },
+            { name: 'carreau', img: '../assets/images/icons/carte/beboulecarreau.png' },
+            { name: 'trefle', img: '../assets/images/icons/carte/beboulepique.png' }
         ];
         const values = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 
