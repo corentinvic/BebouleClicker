@@ -1016,6 +1016,7 @@ ul#compteurs li{
     z-index: 9999;
 }
 
+/* Cousin de beboule qui apparait*/
 #event450Img {
     position: absolute;
     width: 140px;

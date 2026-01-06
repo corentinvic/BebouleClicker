@@ -381,8 +381,13 @@ document.addEventListener("DOMContentLoaded", () => {
     function endEvent() {
         const needed = 12; // nombre de têtes à cliquer pour bonus
         console.log("Nombre de tête cliqué: ", headsClicked);
-        if (headsClicked >= needed)
+        if (headsClicked >= needed){
             activateBonus();
+            ajouterDialogue("Bien joué! Vous avez repousser Jaloux ! X2 sur les cliques pendant 12 secondes !")
+        }
+        else{
+            ajouterDialogue("Vous êtes nul! Incapable de Cliquer, j'ai du repousser Jaloux moi-même.")
+        }
         eventRunning = false;
     }
 
@@ -443,7 +448,7 @@ document.addEventListener("DOMContentLoaded", () => {
             cptPeluches.textContent = "nb peluches : " + counter;
             ajouterDialogue("Incroyable ! +120 peluches Beboules !");
         } else {
-            ajouterDialogue("Raté… Beboule disparaît.");
+            ajouterDialogue("Raté… Mon cousin s'en va, il est deçu de vous... et moi aussi.");
         }
 
         event450Running = false;
