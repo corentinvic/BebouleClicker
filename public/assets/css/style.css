@@ -1015,3 +1015,16 @@ ul#compteurs li{
     pointer-events: auto;
     z-index: 9999;
 }
+
+#event450Img {
+    position: absolute;
+    width: 140px;
+    cursor: pointer;
+    z-index: 10;
+    animation: shake 0.25s infinite alternate;
+}
+
+@keyframes shake {
+    from { transform: translateX(0); }
+    to { transform: translateX(-6px); }
+}

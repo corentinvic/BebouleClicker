@@ -124,6 +124,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // ######################## DIALOGUES ########################
     const conteneurDialogues = document.getElementById("dialogContainer");
     const listeDialogues = document.getElementById("dialogList");
+    let dialogueQueue = [];
+    let dialoguePlaying = false;
 
     // Fonction pour ajouter un dialogue
     function ajouterDialogue(texte) {
@@ -137,12 +139,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     const dialogueEvenement = {
-        event_start : [
+        event_start: [
+            "Oh non...",
             "Je le sens...",
             "Jaloux...",
             "Il arrive !"
         ]
     };
+
+    const dialogueEvent450 = [
+        "Quoi ?",
+        "Mon cousin est là pour nous aider !",
+        "Vite ! Clique !"
+    ];
+
     const paliers = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
     const dialoguesParPalier = {
         [paliers[0]]: [
@@ -231,6 +241,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
         afficherSuivant();
     }
+
+    function playDialogueQueue() {
+        if (dialoguePlaying || dialogueQueue.length === 0) return;
+
+        dialoguePlaying = true;
+        const dialogues = dialogueQueue.shift();
+
+        let index = 0;
+
+        function afficherSuivant() {
+            ajouterDialogue(dialogues[index]);
+            index++;
+
+            if (index < dialogues.length) {
+                setTimeout(afficherSuivant, 3000);
+            } else {
+                // Fin de ce palier
+                setTimeout(() => {
+                    dialoguePlaying = false;
+                    playDialogueQueue(); // lance le suivant s’il existe
+                }, 3000);
+            }
+        }
+
+        afficherSuivant();
+    }
     // Vérifie si on doit déclencher un palier
 
     let dialogueEnCours = false;
@@ -239,39 +275,27 @@ document.addEventListener("DOMContentLoaded", () => {
         const paliers = Object.keys(dialoguesParPalier).map(Number).sort((a, b) => a - b);
 
         for (const palier of paliers) {
-
-            //  Cas 1 : au dessus d'un palier validé
-            if (totalPeluches > palier && !paliersDéjàDéclenchés.has(palier)) {
-                dialoguesParPalier[palier].forEach(texte => {
-                    afficherDialogueInstantané(texte); // affichage sans délai
-                });
+            if (totalPeluches >= palier && !paliersDéjàDéclenchés.has(palier)) {
                 paliersDéjàDéclenchés.add(palier);
-            }
-
-            //  Cas 2 : atteinte de palier animation
-             if (totalPeluches === palier && !paliersDéjàDéclenchés.has(palier)) {
-                if (!dialogueEnCours) { 
-                dialogueEnCours = true;
-                jouerDialogueAvecDelai([...dialoguesParPalier[palier]]);
-                setTimeout(() => { 
-                    dialogueEnCours = false; 
-                },
-                dialoguesParPalier[palier].length * 3000);
-                paliersDéjàDéclenchés.add(palier);
+                dialogueQueue.push([...dialoguesParPalier[palier]]);
             }
         }
-        }
+
+        playDialogueQueue();
     }
 
-        //############# Evenement ###################
+    //############# Evenement ###################
     let eventUnlocked = false;
     let eventRunning = false;
+    let event450Unlocked = false;
+    let event450Running = false;
+    let event450Clicks = 0;
     let headsClicked = 0;
     let clickMultiplier = 1;
 
-        /* ---- Déclenchement du dialogue à 350 ---- */
+    /* ---- Déclenchement du dialogue à 350 ---- */
     function checkEventUnlock() {
-        if (counter >= 350 && !eventUnlocked) {
+        if (counter >= 12 && !eventUnlocked) {
             eventUnlocked = true;
             setTimeout(() => {
                 jouerDialogueAvecDelai(dialogueEvenement.event_start);
@@ -284,81 +308,146 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-   function startGifEvent() {
-    if (eventRunning) return;
-    eventRunning = true;
+    function startGifEvent() {
+        if (eventRunning) return;
+        eventRunning = true;
 
-    const gifDiv = document.createElement("div");
-    gifDiv.id = "eventGifJaloux";
-    document.body.appendChild(gifDiv);
+        const gifDiv = document.createElement("div");
+        gifDiv.id = "eventGifJaloux";
+        document.body.appendChild(gifDiv);
 
-    const gif = document.createElement("img");
-    gif.src = "assets/images/Evenement/Thanoux_coming.gif";
-    gif.alt = "gif event";
-    gifDiv.appendChild(gif);
+        const gif = document.createElement("img");
+        gif.src = "assets/images/Evenement/Thanoux_coming.gif";
+        gif.alt = "gif event";
+        gifDiv.appendChild(gif);
 
-    gifDiv.style.display = "flex";
+        gifDiv.style.display = "flex";
 
-    const duration = 6000; // 6 secondes avant la pluie de têtes
-    setTimeout(() => {
-        gifDiv.remove(); 
-        startFallingHeads();
-    }, duration);
-}
+        const duration = 6000; // 6 secondes avant la pluie de têtes
+        setTimeout(() => {
+            gifDiv.remove();
+            startFallingHeads();
+        }, duration);
+    }
 
-function startFallingHeads() {
-    headsClicked = 0;
-    const eventDuration = 6000; // durée de l'event
-    const spawnRate = 300; // intervalle entre les têtes
+    function startFallingHeads() {
+        headsClicked = 0;
+        const eventDuration = 6000; // durée de l'event
+        const spawnRate = 300; // intervalle entre les têtes
 
-    const interval = setInterval(spawnHead, spawnRate);
+        const interval = setInterval(spawnHead, spawnRate);
 
-    setTimeout(() => {
-        clearInterval(interval);
-        endEvent();
-    }, eventDuration);
-}
+        setTimeout(() => {
+            clearInterval(interval);
+            endEvent();
+        }, eventDuration);
+    }
 
-function spawnHead() {
-    const head = document.createElement("img");
-    head.src = "assets/images/Evenement/Jaloux.png";
-    head.classList.add("falling-head"); 
-    head.style.left = Math.random() * 90 + "vw"; // position aléatoire de spawn des têtes
+    function spawnHead() {
+        const head = document.createElement("img");
+        head.src = "assets/images/Evenement/Jaloux.png";
+        head.classList.add("falling-head");
+        head.style.left = Math.random() * 90 + "vw"; // position aléatoire de spawn des têtes
 
-    // Vitesse aléatoire ()
-    const speed = 2 + Math.random() * 3;
-    head.style.transition = `top ${speed}s linear`;
-    document.body.appendChild(head);
+        // Vitesse aléatoire ()
+        const speed = 2 + Math.random() * 3;
+        head.style.transition = `top ${speed}s linear`;
+        document.body.appendChild(head);
 
-    setTimeout(() => {
-        head.style.top = "110vh";
-    }, 50);
+        setTimeout(() => {
+            head.style.top = "110vh";
+        }, 50);
 
-    // Clique sur la tête
-    const removeHead =() => {
-        if(!head.dataset.clicked){
-            headsClicked ++;
-            head.dataset.clicked="1";
-            head.remove();
+        // Clique sur la tête
+        const removeHead = () => {
+            if (!head.dataset.clicked) {
+                headsClicked++;
+                head.dataset.clicked = "1";
+                head.remove();
+            }
+        }
+        head.addEventListener("mousedown", removeHead);
+        head.addEventListener("touchstart", removeHead);
+
+        // Retire automatiquement la tête
+        setTimeout(() => {
+            if (!head.dataset.clicked) {
+                head.dataset.clicked = "1";
+                head.remove();
+            }
+        }, speed * 1000 + 200);
+    }
+
+    function endEvent() {
+        const needed = 12; // nombre de têtes à cliquer pour bonus
+        console.log("Nombre de tête cliqué: ", headsClicked);
+        if (headsClicked >= needed)
+            activateBonus();
+        eventRunning = false;
+    }
+
+    function activateBonus() {
+        clickMultiplier = 2;
+        console.log("Bonus x2 activé !");
+        setTimeout(() => {
+            clickMultiplier = 1;
+            console.log("Bonus x2 terminé !");
+        }, 12000); // 12s bonus
+    }
+
+
+    function checkEvent450() {
+        if (counter >= 450 && !event450Unlocked) {
+            event450Unlocked = true;
+
+            jouerDialogueAvecDelai(dialogueEvent450);
+
+            const delay = dialogueEvent450.length * 3000;
+            setTimeout(startEvent450, delay);
         }
     }
-    head.addEventListener("mousedown",removeHead);
-    head.addEventListener("touchstart",removeHead);
 
-    // Retire automatiquement la tête
-    setTimeout(() => head.remove(), speed * 1000 + 200);
-}
+    function startEvent450() {
+        if (event450Running) return;
+        event450Running = true;
+        event450Clicks = 0;
 
-function endEvent() {
-    const needed = 12; // nombre de têtes à cliquer pour bonus
-    if (headsClicked >= needed) activateBonus();
-    eventRunning = false;
-}
+        const beboule = document.getElementById("clickableBeboule");
+        const rect = beboule.getBoundingClientRect();
 
-function activateBonus() {
-    clickMultiplier = 2;
-    setTimeout(() => clickMultiplier = 1, 12000); // 12s bonus
-}
+        const img = document.createElement("img");
+        img.id = "event450Img";
+        img.src = "assets/images/Evenement/Cousin_de_beboule";
+
+        // position à gauche de Beboule
+        img.style.top = rect.top + window.scrollY + "px";
+        img.style.left = (rect.left + window.scrollX - 150) + "px";
+
+        document.body.appendChild(img);
+
+        img.addEventListener("click", () => {
+            event450Clicks++;
+        });
+
+        setTimeout(() => {
+            endEvent450();
+        }, 12000);
+    }
+
+    function endEvent450() {
+        const img = document.getElementById("event450Img");
+        if (img) img.remove();
+
+        if (event450Clicks >= 50) {
+            counter += 120;
+            cptPeluches.textContent = "nb peluches : " + counter;
+            ajouterDialogue("Incroyable ! +120 peluches Beboules !");
+        } else {
+            ajouterDialogue("Raté… Beboule disparaît.");
+        }
+
+        event450Running = false;
+    }
 
 
     //############# Clic sur beboule ############
@@ -370,13 +459,15 @@ function activateBonus() {
     }
     vérifierDialogue(counter);
     checkEventUnlock();
+    checkEvent450();
 
     clickableBeboule.addEventListener("click", () => {
-        counter+= clickMultiplier;
+        counter += clickMultiplier;
         cptPeluches.textContent = "nb peluches : " + counter;
         clickableBeboule.blur();
         vérifierDialogue(counter);
         checkEventUnlock();
+        checkEvent450();
     });
 
 
@@ -387,10 +478,11 @@ function activateBonus() {
     document.addEventListener("keydown", e => {
         if (e.key === " " && !spacePressed) {
             spacePressed = true;
-            counter+= clickMultiplier;
+            counter += clickMultiplier;
             cptPeluches.textContent = "nb peluches : " + counter;
             vérifierDialogue(counter);
             checkEventUnlock();
+            checkEvent450();
         }
     });
     document.addEventListener("keyup", e => {
@@ -401,9 +493,11 @@ function activateBonus() {
     document.addEventListener("keydown", e => {
         if (e.key === "Enter" && !enterPressed) {
             enterPressed = true;
-            counter+= clickMultiplier;
+            counter += clickMultiplier;
             cptPeluches.textContent = "nb peluches : " + counter;
             vérifierDialogue(counter)
+            checkEventUnlock();
+            checkEvent450();
         }
     });
     document.addEventListener("keyup", e => {
