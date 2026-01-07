@@ -63,7 +63,7 @@ function getHighScore($userid)
 {
     global $pdo;
 
-    $minijeux = ["angrybird", "doodlejump"];
+    $minijeux = ["angrybird", "doodlejump", "beboulecle12", "beboulejack"];
 
     $stmt = $pdo->prepare("SELECT MiniJeu, Score FROM Highscore WHERE ID_Joueur = :userid");
     $stmt->execute([
