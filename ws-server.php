@@ -41,36 +41,56 @@ class WS implements MessageComponentInterface {
                 if ($user_id !== null) $this->handleClick($user_id);
                 break;
 
-            case 'refresh':
-                if ($user_id !== null) $this->sendPeluches($user_id);
+            case 'sync_all':
+                if ($user_id !== null) $this->sendAllResources($user_id);
                 break;
         }
     }
 
     private function handleClick(int $user_id) {
         $peluches = incrementPeluches($user_id, calculateClickBonus($user_id, 1));
-        if (isset($this->users[$user_id])) {
-            $this->users[$user_id]->send(json_encode([
-                'type' => 'update_peluches',
-                'peluches' => $peluches
-            ]));
-        }
+        $this->broadcastResource($user_id, 'peluches', $peluches);
         echo "Clic traité pour $user_id : peluches = $peluches\n";
     }
 
-    private function sendPeluches(int $user_id) {
+    private function broadcastResource(int $user_id, string $key, $value) {
         if (!isset($this->users[$user_id])) return;
-        $peluches = getPeluches($user_id);
-        $this->users[$user_id]->send(json_encode([
-            'type' => 'update_peluches',
-            'peluches' => $peluches
-        ]));
-        echo "Peluches envoyées à $user_id : $peluches\n";
+        foreach ($this->users[$user_id] as $conn) {
+            $conn->send(json_encode([
+                'type' => 'update_resource',
+                'key' => $key,
+                'value' => $value
+            ]));
+        }
+    }
+
+    private function sendAllResources(int $user_id) {
+        if (!isset($this->users[$user_id])) return;
+
+        $resources = getAllResources($user_id); // fonction PHP qui récupère tout depuis la BD
+
+        $payload = json_encode([
+            'type' => 'sync_all',
+            'resources' => $resources
+        ]);
+
+        foreach ($this->users[$user_id] as $conn) {
+            $conn->send($payload);
+        }
+
+        echo "Sync complète envoyée à $user_id\n";
     }
 
     public function onClose(ConnectionInterface $conn) {
         $this->clients->detach($conn);
-        if (isset($conn->user_id)) unset($this->users[$conn->user_id]);
+        if (isset($conn->user_id) && isset($this->users[$conn->user_id])) {
+            // supprimer la connexion spécifique
+            $this->users[$conn->user_id] = array_filter(
+                $this->users[$conn->user_id],
+                fn($c) => $c !== $conn
+            );
+            if (empty($this->users[$conn->user_id])) unset($this->users[$conn->user_id]);
+        }
         echo "Connexion fermée\n";
     }
 
@@ -80,16 +100,11 @@ class WS implements MessageComponentInterface {
     }
 }
 
-// ⚠️ Changer le port à 8081 et écouter seulement sur localhost
 $server = IoServer::factory(
-    new HttpServer(
-        new WsServer(
-            new WS()
-        )
-    ),
+    new HttpServer(new WsServer(new WS())),
     8081,
     '127.0.0.1'
 );
 
-echo "Lancement du serveur WebSocket sur ws://127.0.0.1:8081\n";
+echo "WebSocket sur ws://127.0.0.1:8081\n";
 $server->run();
