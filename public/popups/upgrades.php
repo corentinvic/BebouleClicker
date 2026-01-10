@@ -18,7 +18,7 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "normal");
                 <?php
                 // Protection si les clefs manquent
                 $id = htmlspecialchars($u['ID_Amelioration'] ?? '?');
-                $name = htmlspecialchars($u['nom_amelioration'] ?? 'Nom inconnu');
+                $name = htmlspecialchars($u['nom_amelioration'] ?? 'Inconnu');
                 $desc = htmlspecialchars($u['Description'] ?? 'Aucune description');
                 $level = htmlspecialchars($u['Niveau_amelioration']);
                 $iconPath = "assets/images/icons/upgrades/" . slugify($name) . ".png";
@@ -42,7 +42,7 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "normal");
                     </p>
                     <img src="<?= $iconPath ?>" alt="icon">
                     <span id="upgradeBar-<?= $name ?>"></span>
-                    <p><?= $level ?></p>
+                    <p id="upgradeLvl-<?= $id ?>"><?= $level ?></p>
                     <button class="buy-upgrade-btn" data-id="<?= $id ?>">Acheter</button>
                 </div>
             <?php endforeach; ?>

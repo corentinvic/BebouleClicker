@@ -65,7 +65,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         //############# Ameliorations ###################
-        setupUpgradeButton(modal, "baseUpgradesPerClicBtn", LS_KEYS.base);
+        setupUpgradeButton(
+          modal,
+          "baseUpgradesPerClicBtn",
+          LS_KEYS.base);
         setupUpgradeButton(
           modal,
           "prestigeUpgradesPerClicBtn",
@@ -76,6 +79,32 @@ document.addEventListener("DOMContentLoaded", () => {
           "mefianceUpgradesPerClicBtn",
           LS_KEYS.mefiance
         );
+
+        const buyUpgradeBtns = document.querySelectorAll(".buy-upgrade-btn");
+        const baseUpgradesPerClicBtn = document.getElementById("baseUpgradesPerClicBtn");
+
+        buyUpgradeBtns.forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.id;
+            const lvlEl = document.getElementById("upgradeLvl-" + id);
+
+            let lvl = parseInt(lvlEl.textContent, 10);
+            let mult = baseUpgradesPerClicBtn.textContent.split(":")[1].split("x")[0];
+            if (mult === "ma") { //si le multiplicateur est sur max
+              //on divise le nombre de peluches par le prix d'une amélioration
+            }
+            else { //c'est une valeur fixe : 1, 10, 50, 100 ou 500
+              //on vérifie qu'il a assez pour améliorer
+              //todo
+            }
+
+            let inc = parseInt(mult, 10);
+
+            //on ajoute le multiplicateur à la valeur du niveau actuel
+            lvlEl.textContent = lvl + inc;
+          });
+        });
+
 
         // Réattache les événements close pour le contenu chargé dynamiquement
         modal.querySelectorAll(".close").forEach((btn) => {
@@ -148,14 +177,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const dialoguesParPalier = {
     [paliers[0]]: [
       paliers[0] +
-        " peluches… ma gloire revient ! Jaloux doit déjà me regarder depuis sa salle 10.",
+      " peluches… ma gloire revient ! Jaloux doit déjà me regarder depuis sa salle 10.",
       "Vous avancez plus vite que la correction des copies d’Analyse des exigences !",
       "Il y a quelque chose à propos de Gribouille… mais je ne peux pas encore tout dire.",
       "Mon cousin et moi avions tenté un duo 'Nous retombons toujours sur nos pattes' mais l’influence de Gribouille était trop forte.",
     ],
     [paliers[1]]: [
       paliers[1] +
-        " peluches ! Je sens la jalousie tendre de Jaloux, bien cachée dans la salle 10.",
+      " peluches ! Je sens la jalousie tendre de Jaloux, bien cachée dans la salle 10.",
       "Gribouille brille… mais je commence à comprendre pourquoi il a été créé.",
       "Chaque peluche me rapproche de la mémoire des humains !",
     ],
@@ -379,6 +408,8 @@ document.addEventListener("DOMContentLoaded", () => {
     clickableBeboule.blur();
     vérifierDialogue(counter);
     checkEventUnlock();
+
+    localStorage.setItem("nbPeluches",counter);
   });
 
   //############# Espace ou entrée pour incrémenter ###################
@@ -392,6 +423,8 @@ document.addEventListener("DOMContentLoaded", () => {
       cptPeluches.textContent = "nb peluches : " + counter;
       vérifierDialogue(counter);
       checkEventUnlock();
+
+      localStorage.setItem("nbPeluches",counter);
     }
   });
   document.addEventListener("keyup", (e) => {
@@ -405,6 +438,8 @@ document.addEventListener("DOMContentLoaded", () => {
       counter += clickMultiplier;
       cptPeluches.textContent = "nb peluches : " + counter;
       vérifierDialogue(counter);
+
+      localStorage.setItem("nbPeluches",counter);
     }
   });
   document.addEventListener("keyup", (e) => {
@@ -412,6 +447,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Enter") enterPressed = false;
   });
 
+  //multiplicateur d'améliorations
   const upgradesMult = [1, 10, 100, 500, -1]; // -1 = MAX
   const LS_KEYS = {
     base: "upgrades.baseMult",
@@ -483,4 +519,4 @@ try {
       togglePwd.classList.add("fa-eye");
     }
   });
-} catch (error) {}
+} catch (error) { }
