@@ -121,20 +121,6 @@ function getSuccess(int $user_id): array {
 }
 
 // ###########################
-// #### Highscores ###########
-// ###########################
-function getHighscores(int $user_id): array {
-    global $pdo;
-    $stmt = $pdo->prepare("
-        SELECT MiniJeu, Score
-        FROM Highscore
-        WHERE ID_Joueur = ?
-    ");
-    $stmt->execute([$user_id]);
-    return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
-}
-
-// ###########################
 // #### Fonction globale ######
 // ###########################
 // Récupérer toutes les ressources et infos du joueur pour le WebSocket
@@ -145,6 +131,5 @@ function getAllResources(int $user_id): array {
         'cosmetiques' => getCosmetics($user_id),
         'tags' => getTags($user_id),
         'succes' => getSuccess($user_id),
-        'highscores' => getHighscores($user_id)
     ];
 }

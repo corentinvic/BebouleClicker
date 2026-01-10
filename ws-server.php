@@ -1,4 +1,6 @@
 <?php
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE); // Masque les warnings deprecated
+
 require __DIR__ . '/db.php';
 require __DIR__ . '/vendor/autoload.php';
 
@@ -32,9 +34,9 @@ class WS implements MessageComponentInterface {
             case 'identify':
                 $user_id = intval($data['user_id']);
                 $from->user_id = $user_id;
-                $this->users[$user_id] = $from;
+                $this->users[$user_id][] = $from; // stocke plusieurs connexions possibles
                 echo "User identifié : $user_id\n";
-                $this->sendPeluches($user_id);
+                $this->sendAllResources($user_id);
                 break;
 
             case 'click':
@@ -48,13 +50,18 @@ class WS implements MessageComponentInterface {
     }
 
     private function handleClick(int $user_id) {
-        $peluches = incrementPeluches($user_id, calculateClickBonus($user_id, 1));
-        $this->broadcastResource($user_id, 'peluches', $peluches);
+        // Incrémente les peluches en utilisant incrementResource()
+        $peluches = incrementResource($user_id, 'Peluche', calculateClickBonus($user_id, 1));
+
+        // Envoie la nouvelle valeur au joueur connecté
+        $this->broadcastResource($user_id, 'Peluche', $peluches);
+
         echo "Clic traité pour $user_id : peluches = $peluches\n";
     }
 
     private function broadcastResource(int $user_id, string $key, $value) {
         if (!isset($this->users[$user_id])) return;
+
         foreach ($this->users[$user_id] as $conn) {
             $conn->send(json_encode([
                 'type' => 'update_resource',
@@ -67,7 +74,7 @@ class WS implements MessageComponentInterface {
     private function sendAllResources(int $user_id) {
         if (!isset($this->users[$user_id])) return;
 
-        $resources = getAllResources($user_id); // fonction PHP qui récupère tout depuis la BD
+        $resources = getAllResources($user_id); // récupère tout depuis db.php
 
         $payload = json_encode([
             'type' => 'sync_all',
@@ -83,14 +90,16 @@ class WS implements MessageComponentInterface {
 
     public function onClose(ConnectionInterface $conn) {
         $this->clients->detach($conn);
+
         if (isset($conn->user_id) && isset($this->users[$conn->user_id])) {
-            // supprimer la connexion spécifique
+            // Supprime la connexion spécifique
             $this->users[$conn->user_id] = array_filter(
                 $this->users[$conn->user_id],
                 fn($c) => $c !== $conn
             );
             if (empty($this->users[$conn->user_id])) unset($this->users[$conn->user_id]);
         }
+
         echo "Connexion fermée\n";
     }
 
@@ -100,6 +109,7 @@ class WS implements MessageComponentInterface {
     }
 }
 
+// Lancement du serveur WebSocket
 $server = IoServer::factory(
     new HttpServer(new WsServer(new WS())),
     8081,
