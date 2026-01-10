@@ -40,8 +40,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       modal.style.display = "none";
     });
-
-    document.body.style.overflow = ""; // réactive le scroll
   }
 
   // Fonction générique pour ouvrir un popup via AJAX
@@ -52,6 +50,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const modal = document.getElementById(popup.modalId);
     if (!modal) return;
 
+    // VÉRIFICATION AVANT LE FETCH pour les modals d'amélioration
+    if (upgradesBtns.includes(buttonId)) {
+      const isAlreadyOpen = modal.style.display === "block";
+
+      if (isAlreadyOpen) {
+        // Si déjà ouvert → on le ferme
+        modal.style.display = "none";
+        document.body.style.overflow = "";
+        return; // On arrête ici, pas de fetch
+      }
+
+      // Sinon → on ferme les autres avant de charger
+      closeOtherUpgrades(popup.modalId);
+    }
+
+    // ENSUITE on charge le contenu
     fetch(popup.phpFile)
       .then((res) => res.text())
       .then((html) => {
@@ -59,10 +73,6 @@ document.addEventListener("DOMContentLoaded", () => {
         modal.style.display = "block";
         document.body.style.overflow = "hidden";
 
-        //l'ouverture d'un menu d'amelioration ferme les autres
-        if (upgradesBtns.includes(buttonId)) {
-          closeOtherUpgrades(popup.modalId);
-        }
 
         //############# Ameliorations ###################
         setupUpgradeButton(
