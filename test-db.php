@@ -1,11 +1,7 @@
 <?php
 try {
-    $pdo = new PDO(
-        "mysql:host=172.19.64.1;port=3306;dbname=SAE;charset=utf8",
-        "wsroot",
-        ""
-    );
-    echo "OK: connexion réussie\n";
-} catch (Exception $e) {
-    echo "ERREUR: " . $e->getMessage() . "\n";
+    $pdo = new PDO('mysql:host=127.0.0.1;dbname=sae;charset=utf8', 'root', '');
+    echo "OK";
+} catch (PDOException $e) {
+    echo "Erreur: " . $e->getMessage();
 }

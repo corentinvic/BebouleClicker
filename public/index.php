@@ -53,6 +53,10 @@ include "./includes/header.php";
 
   </div>
 </main>
+<script>
+    const USER_ID = <?= json_encode($_SESSION['user_id']); ?>;
+</script>
+<script src="websocket.js"></script>
 </body>
 
 </html>
