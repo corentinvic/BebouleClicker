@@ -21,6 +21,7 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "normal");
                 $name = htmlspecialchars($u['nom_amelioration'] ?? 'Inconnu');
                 $desc = htmlspecialchars($u['Description'] ?? 'Aucune description');
                 $level = htmlspecialchars($u['Niveau_amelioration']);
+                $price = htmlspecialchars($u['Cout_base'] + $u["Cout_mult"] * $level);
                 $iconPath = "assets/images/icons/upgrades/" . slugify($name) . ".png";
                 ?>
                 <div id="upgrade-<?= $id ?>" class="upgradeItem">
@@ -43,6 +44,10 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "normal");
                     <img src="<?= $iconPath ?>" alt="icon">
                     <span id="upgradeBar-<?= $name ?>"></span>
                     <p id="upgradeLvl-<?= $id ?>"><?= $level ?></p>
+                    <span>
+                        <p id="price-<?= $id ?>"><?= $price ?></p>
+                        <p>P</p>
+                    </span>
                     <button class="buy-upgrade-btn" data-id="<?= $id ?>">Acheter</button>
                 </div>
             <?php endforeach; ?>

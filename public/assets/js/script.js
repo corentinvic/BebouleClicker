@@ -85,24 +85,51 @@ document.addEventListener("DOMContentLoaded", () => {
 
         buyUpgradeBtns.forEach(btn => {
           btn.addEventListener("click", () => {
-            const id = btn.dataset.id;
+            const id = parseInt(btn.dataset.id, 10);
             const lvlEl = document.getElementById("upgradeLvl-" + id);
+            const priceEl = document.getElementById("price-" + id);
 
             let lvl = parseInt(lvlEl.textContent, 10);
-            let mult = baseUpgradesPerClicBtn.textContent.split(":")[1].split("x")[0];
-            if (mult === "ma") { //si le multiplicateur est sur max
-              //on divise le nombre de peluches par le prix d'une amélioration
+            let multText = baseUpgradesPerClicBtn.textContent
+              .split(":")[1]
+              .replace("x", "")
+              .trim();
+
+            let nbPeluches = parseInt(localStorage.getItem("nbPeluches"), 10) || 0;
+            const upgrades = JSON.parse(localStorage.getItem("upgrades")) || [];
+            const upgrade = upgrades.find(u => u.ID_Amelioration === id);
+
+            if (!upgrade) return;
+
+            // calcul du prix
+            const price = upgrade.Cout_base + upgrade.Cout_mult * lvl;
+
+            // cas multiplicateur max
+            if (multText === "max") {
+              const maxBuy = Math.floor(nbPeluches / price);
+              if (maxBuy <= 0) return;
+
+              lvl += maxBuy;
+              nbPeluches -= maxBuy * price;
             }
-            else { //c'est une valeur fixe : 1, 10, 50, 100 ou 500
-              //on vérifie qu'il a assez pour améliorer
-              //todo
+            // cas normal
+            else {
+              if (nbPeluches < price) return;
+
+              lvl += 1;
+              nbPeluches -= price;
             }
 
-            let inc = parseInt(mult, 10);
+            // sauvegardes
+            localStorage.setItem("nbPeluches", nbPeluches);
+            lvlEl.textContent = lvl;
 
-            //on ajoute le multiplicateur à la valeur du niveau actuel
-            lvlEl.textContent = lvl + inc;
+            // nouveau prix affiché
+            priceEl.textContent = upgrade.Cout_base + upgrade.Cout_mult * lvl;
+
+            btn.blur();
           });
+
         });
 
 
@@ -299,7 +326,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let eventUnlocked = false;
   let eventRunning = false;
   let headsClicked = 0;
-  let clickMultiplier = 1;
+  let clickMultiplier = localStorage.getItem("clickMult") || 1;
 
   /* ---- Déclenchement du dialogue à 350 ---- */
   function checkEventUnlock() {
@@ -394,13 +421,16 @@ document.addEventListener("DOMContentLoaded", () => {
   //############# Clic sur beboule ############
   const clickableBeboule = document.getElementById("clickableBeboule");
   const cptPeluches = document.getElementById("cptPeluches");
-  let counter = parseInt(cptPeluches.textContent.split(":")[1]);
+  //let counter = parseInt(cptPeluches.textContent.split(":")[1]);
+  let counter = parseInt(localStorage.getItem("nbPeluches"));
+
   if (isNaN(counter)) {
     //securite si y'a du texte autre que des nombres dans le compteur
     counter = 0;
   }
   vérifierDialogue(counter);
   checkEventUnlock();
+  cptPeluches.textContent = "nb peluches : " + counter;
 
   clickableBeboule.addEventListener("click", () => {
     counter += clickMultiplier;
@@ -409,7 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
     vérifierDialogue(counter);
     checkEventUnlock();
 
-    localStorage.setItem("nbPeluches",counter);
+    localStorage.setItem("nbPeluches", counter);
   });
 
   //############# Espace ou entrée pour incrémenter ###################
@@ -424,7 +454,7 @@ document.addEventListener("DOMContentLoaded", () => {
       vérifierDialogue(counter);
       checkEventUnlock();
 
-      localStorage.setItem("nbPeluches",counter);
+      localStorage.setItem("nbPeluches", counter);
     }
   });
   document.addEventListener("keyup", (e) => {
@@ -439,7 +469,7 @@ document.addEventListener("DOMContentLoaded", () => {
       cptPeluches.textContent = "nb peluches : " + counter;
       vérifierDialogue(counter);
 
-      localStorage.setItem("nbPeluches",counter);
+      localStorage.setItem("nbPeluches", counter);
     }
   });
   document.addEventListener("keyup", (e) => {

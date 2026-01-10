@@ -19,6 +19,20 @@ function getNbPeluches($userid)
     return (int)$stmt->fetchColumn();
 }
 
+function getRessources($userid)
+{
+    global $pdo;
+    $stmt = $pdo->prepare("
+        SELECT ID_Ressource, Quantite
+        FROM joueur_ressource
+        WHERE ID_Joueur = :userid
+    ");
+    $stmt->execute([":userid" => $userid]);
+
+    return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+}
+
+
 // Renvoie soit tous les tags, soit tous les tags du joueur
 function getTags($userid = null)
 {
@@ -41,6 +55,15 @@ function getTags($userid = null)
     $stmt->execute([":userid" => $userid]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
+
+
+function getUpgrades(): array
+{
+    global $pdo;
+    $stmt = $pdo->query("SELECT * FROM amelioration");
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
 
 function setHighScore($userid, $game, $score)
 {
@@ -173,47 +196,45 @@ function handlePostForm(string $formType, array $expectedFields)
 
     $data = [];
     $errors = [];
-    //stockage de tous les champs expected dans $data
-    $optionalFields = ['pseudo']; // champs qui peuvent être vides
+    $optionalFields = ['pseudo'];
+
     foreach ($expectedFields as $field) {
         $value = trim($_POST[$field] ?? '');
         $data[$field] = $value;
 
-        // Validation obligatoire uniquement si le champ n'est pas optionnel
         if ($value === '' && !in_array($field, $optionalFields)) {
             $errors[] = "Le champ '$field' est requis.";
         }
     }
 
-
     if ($formType === 'register') {
-        if (!empty($data['mail']) && !filter_var($data['mail'], FILTER_VALIDATE_EMAIL)) $errors[] = "Adresse e-mail invalide.";
-        if (!empty($data['password']) && strlen($data['password']) < 8) $errors[] = "Le mot de passe doit contenir au moins 8 caractères.";
+        if (!empty($data['mail']) && !filter_var($data['mail'], FILTER_VALIDATE_EMAIL))
+            $errors[] = "Adresse e-mail invalide.";
+        if (!empty($data['password']) && strlen($data['password']) < 8)
+            $errors[] = "Le mot de passe doit contenir au moins 8 caractères.";
     }
 
-    //s'il y a une quelconque erreur, on la renvoie avant de continuer
     if (!empty($errors)) return ['errors' => $errors, 'result' => null];
 
     if ($formType === 'login') {
-        $res = handleLogin($data['mail'] ?? '', $data['password']);
-        //dans le cas d'une erreur renvoyée par handleLogin
-        if (is_array($res) && isset($res['success']) && $res['success'] === false) {
-            return ['errors' => [$res['error'] ?? 'Erreur connexion'], 'result' => null];
-        }
-        // SUCCÈS : retourne résultat clair
+        $res = handleLogin($data['mail'], $data['password']);
+        if ($res['success'] === false)
+            return ['errors' => [$res['error']], 'result' => null];
+        
         return ['errors' => [], 'result' => $res];
     }
 
     if ($formType === 'register') {
-        $res = handleSignIn($data['pseudo'] ?? null, $data['mail'], $data['password']);
-        if (is_array($res) && isset($res['success']) && $res['success'] === false) {
-            return ['errors' => [$res['error'] ?? 'Erreur inscription'], 'result' => null];
-        }
+        $res = handleSignIn($data['pseudo'], $data['mail'], $data['password']);
+        if ($res['success'] === false)    
+            return ['errors' => [$res['error']], 'result' => null];
+        
         return ['errors' => [], 'result' => $res];
     }
 
-    return ['errors' => ["Type de formulaire inconnu : $formType"], 'result' => null];
+    return ['errors' => ["Type de formulaire inconnu"], 'result' => null];
 }
+
 
 
 // Fonction pour gérer la connexion de l'utilisateur
@@ -343,6 +364,32 @@ function checkLogin()
         exit();
     }
 }
+
+
+function initLocalStorage()
+{
+    $ressources = getRessources($_SESSION['user_id']);
+    $upgrades = getUpgrades();
+?>
+    <script>
+        const phpData = <?= json_encode([
+                            "nbPeluches"   => (int)$ressources['1'],
+                            "nbPrestiges"  => (int)$ressources['2'],
+                            "nbMefiances"  => (int)$ressources['3'],
+                            "upgrades"     => $upgrades
+                        ]) ?>;
+
+        Object.entries(phpData).forEach(([key, value]) => {
+            if (typeof value === "object") {
+                localStorage.setItem(key, JSON.stringify(value));
+            } else {
+                localStorage.setItem(key, value);
+            }
+        });
+    </script>
+<?php
+}
+
 
 
 
