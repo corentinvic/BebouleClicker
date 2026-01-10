@@ -9,6 +9,7 @@ DROP TABLE IF EXISTS Ressource;
 DROP TABLE IF EXISTS Cosmetique;
 DROP TABLE IF EXISTS Tag;
 DROP TABLE IF EXISTS Succes;
+DROP TABLE IF EXISTS Highscore;
 
 DROP TABLE IF EXISTS Joueur;
 
@@ -98,50 +99,33 @@ CREATE TABLE IF NOT EXISTS Joueur_Succes(
     CONSTRAINT FK_Succes_Joueur_Succes FOREIGN KEY (ID_Succes) REFERENCES Succes(ID_Succes)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-
+CREATE TABLE IF NOT EXISTS Highscore(
+                                        ID_Joueur INT,
+                                        MiniJeu VARCHAR(50),
+    Score INT DEFAULT 0
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
 -- ###################################
 -- ########     Triggers    ##########
 -- ###################################
 
--- DROP TRIGGER IF EXISTS trg_after_insert_joueur;
--- DELIMITER $$
 
--- CREATE TRIGGER trg_after_insert_joueur
--- AFTER INSERT ON Joueur
--- FOR EACH ROW
--- BEGIN
---   /* -----------------------------------------
---      Initialisation des AMÉLIORATIONS
---      ----------------------------------------- */
---   INSERT IGNORE INTO Joueur_Amelioration (ID_Joueur, ID_Amelioration, Niveau_amelioration)
---     SELECT NEW.ID_Joueur, a.ID_Amelioration, 0
---     FROM Amelioration AS a;
+DROP TRIGGER IF EXISTS initJoueur;
+DELIMITER $$
 
+CREATE TRIGGER initJoueur
+    AFTER INSERT ON Joueur
+    FOR EACH ROW
+BEGIN
+    INSERT INTO Joueur_Ressource (ID_Joueur, ID_Ressource, Quantite)
+    SELECT NEW.ID_Joueur, ID_Ressource, 0 FROM Ressource;
 
---   /* -----------------------------------------
---      Initialisation des RESSOURCES
---      (ex : joueur commence à 0 de tout)
---      ----------------------------------------- */
---   INSERT IGNORE INTO Joueur_Ressource (ID_Joueur, ID_Ressource, Quantite)
---     SELECT NEW.ID_Joueur, r.ID_Ressource, 0
---     FROM Ressource AS r;
+    INSERT INTO Joueur_Amelioration (ID_Joueur, ID_Amelioration, Niveau_amelioration)
+    SELECT NEW.ID_Joueur, ID_Amelioration, 0 FROM Amelioration;
+    END$$
 
-
---   /* -----------------------------------------
---      Initialisation des COSMÉTIQUES
---      (exemple : les débloqués = 0)
---      ----------------------------------------- */
---   INSERT IGNORE INTO Joueur_Cosmetique (ID_Joueur, ID_Cosmetique, Debloque)
---     SELECT NEW.ID_Joueur, c.ID_Cosmetique, 0
---     FROM Cosmetique AS c;
-
--- END$$
-
--- DELIMITER ;
-
-
+    DELIMITER ;
 
 
 
@@ -153,76 +137,75 @@ CREATE TABLE IF NOT EXISTS Joueur_Succes(
 
 
 -- ################# JOUEURS #################
-INSERT INTO Joueur (Pseudo, Mail, Mdp_hash, Temps_jeu) VALUES
-                                                           ('NoahDeCoco', 'noahdouze@gmail.com', '$2y$10$gQJxVG7hX.WshP94BEvWlOBd4eu/TulwQ.sC1a.DzT923Z0D5ENu2', 674211269),
-                                                           ('louis', 'louis@example.com', '$2y$10$examplehash2', 0),
-                                                           ('emma', 'emma@example.com', '$2y$10$examplehash3', 0),
-                                                           ('corentin','corentin.vic@gmail.com', 123456789, 0);
+    INSERT INTO Joueur (Pseudo, Mail, Mdp_hash, Temps_jeu) VALUES
+                                                               ('NoahDeCoco', 'noahdouze@gmail.com', '$2y$10$gQJxVG7hX.WshP94BEvWlOBd4eu/TulwQ.sC1a.DzT923Z0D5ENu2', 674211269),
+                                                               ('louis', 'louis@example.com', '$2y$10$examplehash2', 0),
+                                                               ('emma', 'emma@example.com', '$2y$10$examplehash3', 0);
 
 -- ################# RESSOURCES #################
-INSERT INTO Ressource (Nom_ressource, Description) VALUES
-                                                       ('Peluche', 'Ressource de base'),
-                                                       ('Prestige', 'Ressource avancée'),
-                                                       ('Méfiance', 'C est dur à avaler');
+    INSERT INTO Ressource (Nom_ressource, Description) VALUES
+                                                           ('Peluche', 'Ressource de base'),
+                                                           ('Prestige', 'Ressource avancée'),
+                                                           ('Méfiance', 'C est dur à avaler');
 
 -- ################# AMELIORATIONS #################
-INSERT INTO Amelioration (nom_amelioration, Description, Type, Valeur_effet, Cout_base, Cout_mult) VALUES
-                                                                                                       ('La clé', '@Seigneur Des Infos where clé ? (Augmente le nombre de peluches par clic)', 'normal', 1, 10, 2),
-                                                                                                       ('Luka Maret', 'Juste trop beau (Augmente la production de l usine à peluches)', 'normal', 5, 100, 2),
-                                                                                                       ('Le gouffre', 'Un simple jeu de societé. (Diminue les pertes de méfiance)', 'normal', 1, 50, 2),
-                                                                                                       ('Les extés au WEI', 'Le quiproquo qui a failli ruiner le WEI... (Augmente les peluches par clic)', 'prestige', 1, 10, 2),
-                                                                                                       ('Anthony CDF', 'Moi quand j attend les paiements (Augmente le gain de prestige)', 'prestige', 5, 100, 2),
-                                                                                                       ('Bertrand ITT', 'Diminue les pertes de méfiance', 'prestige', 1, 50, 2),
-                                                                                                       ('Paul Pattern', 'Diminue les pertes de méfiance', 'prestige', 1, 50, 2),
-                                                                                                       ('PPP', 'VPC :( (Augmente les peluches par clic)', 'mefiance', 1, 10, 2),
-                                                                                                       ('NNN', 'Let it rest. (Augmente le gain de mefiance)', 'mefiance', 5, 100, 2),
-                                                                                                       ('DDD', 'Destroy it. (Diminue les pertes de méfiance)', 'mefiance', 1, 50, 2),
-                                                                                                       ('Grande méfiance', 'Grande méfiance tu avaleras. (Diminue les pertes de méfiance)', 'mefiance', 1, 50, 2);
+    INSERT INTO Amelioration (nom_amelioration, Description, Type, Valeur_effet, Cout_base, Cout_mult) VALUES
+                                                                                                           ('La clé', '@Seigneur Des Infos where clé ? (Augmente le nombre de peluches par clic)', 'normal', 1, 10, 2),
+                                                                                                           ('Luka Maret', 'Juste trop beau (Augmente la production de l usine à peluches)', 'normal', 5, 100, 2),
+                                                                                                           ('Le gouffre', 'Un simple jeu de societé. (Diminue les pertes de méfiance)', 'normal', 1, 50, 2),
+                                                                                                           ('Les extés au WEI', 'Le quiproquo qui a failli ruiner le WEI... (Augmente les peluches par clic)', 'prestige', 1, 10, 2),
+                                                                                                           ('Anthony CDF', 'Moi quand j attend les paiements (Augmente le gain de prestige)', 'prestige', 5, 100, 2),
+                                                                                                           ('Bertrand ITT', 'Diminue les pertes de méfiance', 'prestige', 1, 50, 2),
+                                                                                                           ('Paul Pattern', 'Diminue les pertes de méfiance', 'prestige', 1, 50, 2),
+                                                                                                           ('PPP', 'VPC :( (Augmente les peluches par clic)', 'mefiance', 1, 10, 2),
+                                                                                                           ('NNN', 'Let it rest. (Augmente le gain de mefiance)', 'mefiance', 5, 100, 2),
+                                                                                                           ('DDD', 'Destroy it. (Diminue les pertes de méfiance)', 'mefiance', 1, 50, 2),
+                                                                                                           ('Grande méfiance', 'Grande méfiance tu avaleras. (Diminue les pertes de méfiance)', 'mefiance', 1, 50, 2);
 
 
 -- ################# COSMETIQUES #################
-INSERT INTO Cosmetique (Nom_Cosmetique, Description) VALUES
-                                                         ('Skin Rouge', 'Un skin rouge flashy'),
-                                                         ('Skin Bleu', 'Un skin bleu classique');
+    INSERT INTO Cosmetique (Nom_Cosmetique, Description) VALUES
+                                                             ('Skin Rouge', 'Un skin rouge flashy'),
+                                                             ('Skin Bleu', 'Un skin bleu classique');
 
 -- ################# TAGS #################
-INSERT INTO Tag (Nom_Tag) VALUES
-                              ('VIP'),
-                              ('Nouveau'),
-                              ('Pro');
+    INSERT INTO Tag (Nom_Tag) VALUES
+                                  ('VIP'),
+                                  ('Nouveau'),
+                                  ('Pro');
 
 -- ################# SUCCES #################
-INSERT INTO Succes (Nom_Succes, Description) VALUES
-                                                 ('Premier clic', 'Félicitations pour ton premier clic !'),
-                                                 ('100 peluches', 'Tu as accumulé 100 peluches');
+    INSERT INTO Succes (Nom_Succes, Description) VALUES
+                                                     ('Premier clic', 'Félicitations pour ton premier clic !'),
+                                                     ('100 peluches', 'Tu as accumulé 100 peluches');
 
--- ################# RELATIONS JOUEUR #################
+    -- ################# RELATIONS JOUEUR #################
 -- Ressources des joueurs
-INSERT INTO Joueur_Ressource (ID_Joueur, ID_Ressource, Quantite) VALUES
-                                                                     (1, 1, 10),
-                                                                     (1, 2, 5),
-                                                                     (2, 1, 20),
-                                                                     (3, 3, 1);
+    INSERT INTO Joueur_Ressource (ID_Joueur, ID_Ressource, Quantite) VALUES
+                                                                         (1, 1, 10),
+                                                                         (1, 2, 5),
+                                                                         (2, 1, 20),
+                                                                         (3, 3, 1);
 
 -- Améliorations des joueurs
-INSERT INTO Joueur_Amelioration (ID_Joueur, ID_Amelioration, Niveau_amelioration) VALUES
-                                                                                      (1, 1, 2),
-                                                                                      (2, 2, 1),
-                                                                                      (3, 3, 0);
+    INSERT INTO Joueur_Amelioration (ID_Joueur, ID_Amelioration, Niveau_amelioration) VALUES
+                                                                                          (1, 1, 2),
+                                                                                          (2, 2, 1),
+                                                                                          (3, 3, 0);
 
 -- Cosmétiques des joueurs
-INSERT INTO Joueur_Cosmetique (ID_Joueur, ID_Cosmetique) VALUES
-                                                             (1, 1),
-                                                             (2, 2);
+    INSERT INTO Joueur_Cosmetique (ID_Joueur, ID_Cosmetique) VALUES
+                                                                 (1, 1),
+                                                                 (2, 2);
 
 -- Tags des joueurs
-INSERT INTO Joueur_Tag (ID_Joueur, ID_Tag) VALUES
-                                               (1, 1),
-                                               (2, 2),
-                                               (3, 3);
+    INSERT INTO Joueur_Tag (ID_Joueur, ID_Tag) VALUES
+                                                   (1, 1),
+                                                   (2, 2),
+                                                   (3, 3);
 
 -- Succès des joueurs
-INSERT INTO Joueur_Succes (ID_Joueur, ID_Succes, Claimed) VALUES
-                                                              (1, 1, 1),
-                                                              (1, 2, 1),
-                                                              (2, 1, 1);
+    INSERT INTO Joueur_Succes (ID_Joueur, ID_Succes, Claimed) VALUES
+                                                                  (1, 1, 1),
+                                                                  (1, 2, 1),
+                                                                  (2, 1, 1);
