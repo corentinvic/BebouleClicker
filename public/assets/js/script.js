@@ -131,7 +131,8 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             // sauvegardes
-            localStorage.setItem("nbPeluches", nbPeluches);
+            setNbPeluches(nbPeluches);
+            //localStorage.setItem("nbPeluches", nbPeluches);
             lvlEl.textContent = lvl;
 
             // nouveau prix affiché
@@ -165,6 +166,19 @@ document.addEventListener("DOMContentLoaded", () => {
       })
       .catch((err) => console.error("Erreur chargement popup :", err));
   }
+
+  function setNbPeluches(value) {
+    localStorage.setItem("nbPeluches", value);
+  
+    // ce que tu veux faire quand ça change
+    onNbPeluchesChange(value);
+  }
+  
+  function onNbPeluchesChange(value) {
+    // update UI, prix, boutons, etc.
+    document.getElementById("cptPeluches").textContent = "nb peluches : " + value;
+  }
+  
 
   // Attache les événements click pour chaque bouton
   Object.keys(popups).forEach((btnId) => {
@@ -443,13 +457,12 @@ document.addEventListener("DOMContentLoaded", () => {
   cptPeluches.textContent = "nb peluches : " + counter;
 
   clickableBeboule.addEventListener("click", () => {
-    counter += clickMultiplier;
-    cptPeluches.textContent = "nb peluches : " + counter;
+    counter = parseInt(localStorage.getItem("nbPeluches")) + clickMultiplier;
+    //counter += clickMultiplier;
+    setNbPeluches(counter);
     clickableBeboule.blur();
     vérifierDialogue(counter);
     checkEventUnlock();
-
-    localStorage.setItem("nbPeluches", counter);
   });
 
   //############# Espace ou entrée pour incrémenter ###################
@@ -459,12 +472,11 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("keydown", (e) => {
     if (e.key === " " && !spacePressed) {
       spacePressed = true;
-      counter += clickMultiplier;
-      cptPeluches.textContent = "nb peluches : " + counter;
+      counter = parseInt(localStorage.getItem("nbPeluches")) + clickMultiplier;
+      //counter += clickMultiplier;
+      setNbPeluches(counter);
       vérifierDialogue(counter);
       checkEventUnlock();
-
-      localStorage.setItem("nbPeluches", counter);
     }
   });
   document.addEventListener("keyup", (e) => {
@@ -475,11 +487,10 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !enterPressed) {
       enterPressed = true;
-      counter += clickMultiplier;
-      cptPeluches.textContent = "nb peluches : " + counter;
+      counter = parseInt(localStorage.getItem("nbPeluches")) + clickMultiplier;
+      //counter += clickMultiplier;
+      setNbPeluches(counter);
       vérifierDialogue(counter);
-
-      localStorage.setItem("nbPeluches", counter);
     }
   });
   document.addEventListener("keyup", (e) => {
