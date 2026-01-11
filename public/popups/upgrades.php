@@ -43,7 +43,7 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "normal");
                     </p>
                     <img src="<?= $iconPath ?>" alt="icon">
                     <span id="upgradeBar-<?= $name ?>"></span>
-                    <p id="upgradeLvl-<?= $id ?>"><?= $level ?></p>
+                    <p id="upgradeLvl-<?= $id ?>" data-base="<?= $level ?>"><?= $level ?></p>
                     <span>
                         <p id="price-<?= $id ?>" data-base="<?= $u['Cout_base'] ?>"><?= $price ?></p>
                         <p>P</p>
