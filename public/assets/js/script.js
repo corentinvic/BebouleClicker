@@ -18,6 +18,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const upgradesBtns = ["upgradesBtn", "prestigeBtn", "mefianceBtn"];
   const upgradesModalIds = upgradesBtns.map((b) => popups[b].modalId);
 
+  const upgradesMult = [1, 10, 100, 500, -1]; // -1 = MAX
+
   // Fonction pour fermer uniquement les modals d'améliorations
   function closeOtherUpgrades(exceptId = null) {
     upgradesModalIds.forEach((mid) => {
@@ -105,14 +107,15 @@ document.addEventListener("DOMContentLoaded", () => {
               .replace("x", "")
               .trim();
 
-            let nbPeluches = parseInt(localStorage.getItem("nbPeluches"), 10) || 0;
-            const upgrades = JSON.parse(localStorage.getItem("upgrades")) || [];
-            const upgrade = upgrades.find(u => u.ID_Amelioration === id);
+            let nbPeluches = parseInt(localStorage.getItem("nbPeluches"), 10) || 0; //peluches possedées
+            const upgrades = JSON.parse(localStorage.getItem("upgrades")) || []; //toutes les ameliorations
+            const upgrade = upgrades.find(u => u.ID_Amelioration === id); //l'amelioration en question
 
             if (!upgrade) return;
 
             // calcul du prix
-            const price = upgrade.Cout_base + upgrade.Cout_mult * lvl;
+            let price = parseInt(document.getElementById("price-" + id).dataset.base) + upgrade.Cout_mult * lvl;
+            console.log(document.getElementById("price-" + id).dataset.base + " + " + upgrade.Cout_mult + " * " + lvl + " = " + price);
 
             // cas multiplicateur max
             if (multText === "max") {
@@ -124,7 +127,21 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             // cas normal
             else {
-              if (nbPeluches < price) return;
+              if (nbPeluches < price) {
+                btn.style.backgroundColor = "red";
+                const sound = new Audio();
+                sound.play();
+                playSound("assets/sounds/pou_nah.mp3",)
+                setTimeout(() => {
+                  btn.style.backgroundColor = "";
+                }, 200);
+                return;
+              }
+              btn.style.backgroundColor = "green";
+              setTimeout(() => {
+                btn.style.backgroundColor = "";
+              }, 200);
+
 
               lvl += 1;
               nbPeluches -= price;
@@ -132,7 +149,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             // sauvegardes
             setNbPeluches(nbPeluches);
-            //localStorage.setItem("nbPeluches", nbPeluches);
+            document.getElementById("price-" + id).dataset.base = price;
             lvlEl.textContent = lvl;
 
             // nouveau prix affiché
@@ -141,6 +158,18 @@ document.addEventListener("DOMContentLoaded", () => {
             btn.blur();
           });
 
+        });
+
+        // ############### Mute / unmute ################
+
+        const muteBtn = document.querySelector(".volumeBtn");
+
+        updateMuteUI();
+
+        muteBtn.addEventListener("click", () => {
+          const muted = !isMuted();
+          setMute(muted);
+          updateMuteUI();
         });
 
 
@@ -161,24 +190,36 @@ document.addEventListener("DOMContentLoaded", () => {
             } else {
               closeAllPopUps();
             }
+            btn.blur();
           });
         });
       })
       .catch((err) => console.error("Erreur chargement popup :", err));
   }
 
+  function updatePrices(mult) {
+    let id = 1;
+    let price;
+
+    while ((price = document.getElementById("price-" + id)) !== null) {
+      const basePrice = parseInt(price.dataset.base, 10);
+      price.textContent = basePrice + mult * upgradesMult[localStorage.getItem("upgrades.baseMult")];
+      id++;
+    }
+  }
+
+
+
   function setNbPeluches(value) {
     localStorage.setItem("nbPeluches", value);
-  
-    // ce que tu veux faire quand ça change
+
     onNbPeluchesChange(value);
   }
-  
+
   function onNbPeluchesChange(value) {
-    // update UI, prix, boutons, etc.
     document.getElementById("cptPeluches").textContent = "nb peluches : " + value;
   }
-  
+
 
   // Attache les événements click pour chaque bouton
   Object.keys(popups).forEach((btnId) => {
@@ -207,7 +248,48 @@ document.addEventListener("DOMContentLoaded", () => {
     if (clickedNonSpecialBackdrop) closeAllPopUps();
   });
 
+
+
+  // ###########################################################
+  // ######################## PARAMETRES #######################
+  // ###########################################################
+
+  //############## Mute/unmute ##############
+  const LS_MUTE_KEY = "settings.mute";
+
+  function isMuted() {
+    return localStorage.getItem(LS_MUTE_KEY) === "true";
+  }
+
+  function setMute(value) {
+    localStorage.setItem(LS_MUTE_KEY, value);
+  }
+
+  function playSound(src, volume = 1) {
+    if (isMuted()) return;
+
+    const audio = new Audio(src);
+    audio.volume = volume;
+    audio.play();
+  }
+
+  function updateMuteUI() {
+    const muteBtnImg = document.querySelector(".volumeBtn").querySelector("img");
+    if (!muteBtnImg) return;
+  
+    muteBtnImg.setAttribute("src", isMuted() ? "assets/images/icons/sound0-icon.png" : "assets/images/icons/sound2-icon.png");
+    //muteBtn.textContent = isMuted() ? "🔇 Son coupé" : "🔊 Son activé";
+  }
+  
+
+
+
+
+
+  // ###########################################################
   // ######################## DIALOGUES ########################
+  // ###########################################################
+
   const conteneurDialogues = document.getElementById("dialogContainer");
   const listeDialogues = document.getElementById("dialogList");
 
@@ -442,10 +524,14 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => (clickMultiplier = 1), 12000); // 12s bonus
   }
 
+
+
+
+  //###########################################
   //############# Clic sur beboule ############
+  //###########################################
+
   const clickableBeboule = document.getElementById("clickableBeboule");
-  const cptPeluches = document.getElementById("cptPeluches");
-  //let counter = parseInt(cptPeluches.textContent.split(":")[1]);
   let counter = parseInt(localStorage.getItem("nbPeluches"));
 
   if (isNaN(counter)) {
@@ -499,7 +585,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   //multiplicateur d'améliorations
-  const upgradesMult = [1, 10, 100, 500, -1]; // -1 = MAX
   const LS_KEYS = {
     base: "upgrades.baseMult",
     prestige: "upgrades.prestigeMult",
@@ -537,6 +622,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const updateText = () => {
       const val = upgradesMult[idx] === -1 ? "ma" : upgradesMult[idx];
       btn.textContent = "Achat d'améliorations : " + val + "x";
+      updatePrices(val);
     };
 
     updateText();
@@ -548,6 +634,7 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.dataset.multIndex = String(idx);
       writeIndexToLS(lsKey, idx);
       updateText();
+      btn.blur();
     });
 
     btn.dataset.upgradeInit = "1";

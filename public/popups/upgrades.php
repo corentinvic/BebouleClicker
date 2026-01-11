@@ -45,7 +45,7 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "normal");
                     <span id="upgradeBar-<?= $name ?>"></span>
                     <p id="upgradeLvl-<?= $id ?>"><?= $level ?></p>
                     <span>
-                        <p id="price-<?= $id ?>"><?= $price ?></p>
+                        <p id="price-<?= $id ?>" data-base="<?= $u['Cout_base'] ?>"><?= $price ?></p>
                         <p>P</p>
                     </span>
                     <button class="buy-upgrade-btn" data-id="<?= $id ?>">Acheter</button>
