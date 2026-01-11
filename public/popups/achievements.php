@@ -10,7 +10,7 @@ $succes = initAchievementItems($_SESSION['user_id']);
   <!-- En-tête -->
   <div class="achievementsHeader">
     <div id="achievementsIconText">
-      <img src="assets/images/icons/default-pfp-icon.png" alt="pfp" />
+      <img src="assets/images/icons/achievements-icon.png" alt="pfp" />
       <p>Succès</p>
     </div>
     <span class="close">&times;</span>
