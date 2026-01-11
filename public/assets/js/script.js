@@ -1,4 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
+
+
+
   // Map des boutons -> modals -> fichiers PHP
   const popups = {
     shopBtn: { modalId: "shopModal", phpFile: "popups/shop.php" },
@@ -17,6 +20,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const upgradesBtns = ["upgradesBtn", "prestigeBtn", "mefianceBtn"];
   const upgradesModalIds = upgradesBtns.map((b) => popups[b].modalId);
+
+  const upgradesMult = [1, 10, 100, 500, -1]; // -1 = MAX
 
   // Fonction pour fermer uniquement les modals d'améliorations
   function closeOtherUpgrades(exceptId = null) {
@@ -40,8 +45,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       modal.style.display = "none";
     });
-
-    document.body.style.overflow = ""; // réactive le scroll
   }
 
   // Fonction générique pour ouvrir un popup via AJAX
@@ -52,6 +55,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const modal = document.getElementById(popup.modalId);
     if (!modal) return;
 
+    // VÉRIFICATION AVANT LE FETCH pour les modals d'amélioration
+    if (upgradesBtns.includes(buttonId)) {
+      const isAlreadyOpen = modal.style.display === "block";
+
+      if (isAlreadyOpen) {
+        // Si déjà ouvert → on le ferme
+        modal.style.display = "none";
+        document.body.style.overflow = "";
+        return; // On arrête ici, pas de fetch
+      }
+
+      // Sinon → on ferme les autres avant de charger
+      closeOtherUpgrades(popup.modalId);
+    }
+
     fetch(popup.phpFile)
       .then((res) => res.text())
       .then((html) => {
@@ -59,24 +77,95 @@ document.addEventListener("DOMContentLoaded", () => {
         modal.style.display = "block";
         document.body.style.overflow = "hidden";
 
-        //l'ouverture d'un menu d'amelioration ferme les autres
+        // ############# CODE SPÉCIFIQUE AUX MODALS D'AMÉLIORATION ###################
         if (upgradesBtns.includes(buttonId)) {
-          closeOtherUpgrades(popup.modalId);
+          setupUpgradeButton(modal, "baseUpgradesPerClicBtn", LS_KEYS.base);
+          setupUpgradeButton(modal, "prestigeUpgradesPerClicBtn", LS_KEYS.prestige);
+          setupUpgradeButton(modal, "mefianceUpgradesPerClicBtn", LS_KEYS.mefiance);
+
+          const buyUpgradeBtns = document.querySelectorAll(".buy-upgrade-btn");
+          const baseUpgradesPerClicBtn = document.getElementById("baseUpgradesPerClicBtn");
+
+          buyUpgradeBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+              const id = parseInt(btn.dataset.id, 10);
+              const lvlEl = document.getElementById("upgradeLvl-" + id);
+              const priceEl = document.getElementById("price-" + id);
+
+              let lvl = parseInt(lvlEl.textContent, 10);
+              let multText = baseUpgradesPerClicBtn.textContent
+                .split(":")[1]
+                .replace("x", "")
+                .trim();
+
+              let nbPeluches = parseInt(localStorage.getItem("nbPeluches"), 10) || 0;
+              const upgrades = JSON.parse(localStorage.getItem("upgrades")) || [];
+              const upgrade = upgrades.find(u => u.ID_Amelioration === id);
+
+              if (!upgrade) return;
+
+              // calcul du prix
+              let price = parseInt(document.getElementById("price-" + id).dataset.base) + upgrade.Cout_mult * lvl;
+              console.log(document.getElementById("price-" + id).dataset.base + " + " + upgrade.Cout_mult + " * " + lvl + " = " + price);
+
+              // cas multiplicateur max
+              if (multText === "max") {
+                const maxBuy = Math.floor(nbPeluches / price);
+                if (maxBuy <= 0) return;
+
+                lvl += maxBuy;
+                nbPeluches -= maxBuy * price;
+              }
+              // cas normal
+              else {
+                if (nbPeluches < price) {
+                  btn.style.backgroundColor = "red";
+                  playSound("assets/sounds/pou_nah.mp3");
+                  setTimeout(() => {
+                    btn.style.backgroundColor = "";
+                  }, 200);
+                }
+                else {
+                  btn.style.backgroundColor = "green";
+                  playSound("assets/sounds/click.mp3");
+                  setTimeout(() => {
+                    btn.style.backgroundColor = "";
+                  }, 200);
+
+                  lvl += 1;
+                  nbPeluches -= price;
+                }
+              }
+
+              // sauvegardes
+              setNbPeluches(nbPeluches);
+              document.getElementById("price-" + id).dataset.base = price;
+              lvlEl.textContent = lvl;
+
+              // nouveau prix affiché
+              priceEl.textContent = upgrade.Cout_base + upgrade.Cout_mult * lvl;
+
+              btn.blur();
+            });
+          });
         }
 
-        //############# Ameliorations ###################
-        setupUpgradeButton(modal, "baseUpgradesPerClicBtn", LS_KEYS.base);
-        setupUpgradeButton(
-          modal,
-          "prestigeUpgradesPerClicBtn",
-          LS_KEYS.prestige
-        );
-        setupUpgradeButton(
-          modal,
-          "mefianceUpgradesPerClicBtn",
-          LS_KEYS.mefiance
-        );
+        // ############# CODE SPÉCIFIQUE AU MODAL SETTINGS ###################
+        if (buttonId === "settingsBtn") {
+          const muteBtn = document.querySelector(".volumeBtn");
 
+          if (muteBtn) {
+            updateMuteUI();
+
+            muteBtn.addEventListener("click", () => {
+              setMute(!isMuted());
+              updateMuteUI();
+              updateMusicState();
+            });
+          }
+        }
+
+        // ############# CODE COMMUN À TOUS LES MODALS ###################
         // Réattache les événements close pour le contenu chargé dynamiquement
         modal.querySelectorAll(".close").forEach((btn) => {
           btn.addEventListener("click", (e) => {
@@ -94,11 +183,35 @@ document.addEventListener("DOMContentLoaded", () => {
             } else {
               closeAllPopUps();
             }
+            btn.blur();
           });
         });
       })
       .catch((err) => console.error("Erreur chargement popup :", err));
   }
+  function updatePrices(mult) {
+    let id = 1;
+    let price;
+
+    while ((price = document.getElementById("price-" + id)) !== null) {
+      const basePrice = parseInt(price.dataset.base, 10);
+      price.textContent = basePrice + mult * upgradesMult[localStorage.getItem("upgrades.baseMult")];
+      id++;
+    }
+  }
+
+
+
+  function setNbPeluches(value) {
+    localStorage.setItem("nbPeluches", value);
+
+    onNbPeluchesChange(value);
+  }
+
+  function onNbPeluchesChange(value) {
+    document.getElementById("cptPeluches").textContent = "nb peluches : " + value;
+  }
+
 
   // Attache les événements click pour chaque bouton
   Object.keys(popups).forEach((btnId) => {
@@ -127,7 +240,75 @@ document.addEventListener("DOMContentLoaded", () => {
     if (clickedNonSpecialBackdrop) closeAllPopUps();
   });
 
+
+
+  // ###########################################################
+  // ######################## PARAMETRES #######################
+  // ###########################################################
+
+  //############## Mute/unmute ##############
+  const LS_MUTE_KEY = "settings.mute";
+
+  if (localStorage.getItem(LS_MUTE_KEY) === null) {
+    setMute(false);
+  }
+  const bgMusic = new Audio("assets/sounds/Whistlestop_Rails.mp3");
+  bgMusic.loop = true;
+
+  function isMuted() {
+    return localStorage.getItem(LS_MUTE_KEY) === "true";
+  }
+
+  function setMute(value) {
+    localStorage.setItem(LS_MUTE_KEY, value);
+  }
+
+  function playSound(src, volume = 1) {
+    if (isMuted()) return;
+
+    const audio = new Audio(src);
+    audio.volume = volume;
+    audio.play();
+  }
+
+  function updateMuteUI() {
+    const muteBtnImg = document.querySelector(".volumeBtn").querySelector("img");
+    if (!muteBtnImg) return;
+
+    muteBtnImg.setAttribute("src", isMuted() ? "assets/images/icons/sound0-icon.png" : "assets/images/icons/sound2-icon.png");
+  }
+
+  function updateMusicState() {
+    bgMusic.volume = getVolume();
+
+    if (isMuted()) {
+      bgMusic.pause();
+    } else {
+      bgMusic.play().catch(() => {
+        // autoplay bloqué tant que l'user n'a pas cliqué
+      });
+    }
+  }
+
+  function getVolume() {
+    return parseFloat(localStorage.getItem("settings.volume")) || 1;
+  }
+
+  document.addEventListener("click", () => {
+    updateMusicState();
+  }, { once: true });
+
+
+
+
+
+
+
+
+  // ###########################################################
   // ######################## DIALOGUES ########################
+  // ###########################################################
+
   const conteneurDialogues = document.getElementById("dialogContainer");
   const listeDialogues = document.getElementById("dialogList");
 
@@ -148,14 +329,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const dialoguesParPalier = {
     [paliers[0]]: [
       paliers[0] +
-        " peluches… ma gloire revient ! Jaloux doit déjà me regarder depuis sa salle 10.",
+      " peluches… ma gloire revient ! Jaloux doit déjà me regarder depuis sa salle 10.",
       "Vous avancez plus vite que la correction des copies d’Analyse des exigences !",
       "Il y a quelque chose à propos de Gribouille… mais je ne peux pas encore tout dire.",
       "Mon cousin et moi avions tenté un duo 'Nous retombons toujours sur nos pattes' mais l’influence de Gribouille était trop forte.",
     ],
     [paliers[1]]: [
       paliers[1] +
-        " peluches ! Je sens la jalousie tendre de Jaloux, bien cachée dans la salle 10.",
+      " peluches ! Je sens la jalousie tendre de Jaloux, bien cachée dans la salle 10.",
       "Gribouille brille… mais je commence à comprendre pourquoi il a été créé.",
       "Chaque peluche me rapproche de la mémoire des humains !",
     ],
@@ -270,7 +451,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let eventUnlocked = false;
   let eventRunning = false;
   let headsClicked = 0;
-  let clickMultiplier = 1;
+  let clickMultiplier = localStorage.getItem("clickMult") || 1;
 
   /* ---- Déclenchement du dialogue à 350 ---- */
   function checkEventUnlock() {
@@ -362,20 +543,28 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => (clickMultiplier = 1), 12000); // 12s bonus
   }
 
+
+
+
+  //###########################################
   //############# Clic sur beboule ############
+  //###########################################
+
   const clickableBeboule = document.getElementById("clickableBeboule");
-  const cptPeluches = document.getElementById("cptPeluches");
-  let counter = parseInt(cptPeluches.textContent.split(":")[1]);
+  let counter = parseInt(localStorage.getItem("nbPeluches"));
+
   if (isNaN(counter)) {
     //securite si y'a du texte autre que des nombres dans le compteur
     counter = 0;
   }
   vérifierDialogue(counter);
   checkEventUnlock();
+  cptPeluches.textContent = "nb peluches : " + counter;
 
   clickableBeboule.addEventListener("click", () => {
-    counter += clickMultiplier;
-    cptPeluches.textContent = "nb peluches : " + counter;
+    counter = parseInt(localStorage.getItem("nbPeluches")) + clickMultiplier;
+    //counter += clickMultiplier;
+    setNbPeluches(counter);
     clickableBeboule.blur();
     vérifierDialogue(counter);
     checkEventUnlock();
@@ -388,8 +577,9 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("keydown", (e) => {
     if (e.key === " " && !spacePressed) {
       spacePressed = true;
-      counter += clickMultiplier;
-      cptPeluches.textContent = "nb peluches : " + counter;
+      counter = parseInt(localStorage.getItem("nbPeluches")) + clickMultiplier;
+      //counter += clickMultiplier;
+      setNbPeluches(counter);
       vérifierDialogue(counter);
       checkEventUnlock();
     }
@@ -402,8 +592,9 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !enterPressed) {
       enterPressed = true;
-      counter += clickMultiplier;
-      cptPeluches.textContent = "nb peluches : " + counter;
+      counter = parseInt(localStorage.getItem("nbPeluches")) + clickMultiplier;
+      //counter += clickMultiplier;
+      setNbPeluches(counter);
       vérifierDialogue(counter);
     }
   });
@@ -412,7 +603,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Enter") enterPressed = false;
   });
 
-  const upgradesMult = [1, 10, 100, 500, -1]; // -1 = MAX
+  //multiplicateur d'améliorations
   const LS_KEYS = {
     base: "upgrades.baseMult",
     prestige: "upgrades.prestigeMult",
@@ -450,6 +641,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const updateText = () => {
       const val = upgradesMult[idx] === -1 ? "ma" : upgradesMult[idx];
       btn.textContent = "Achat d'améliorations : " + val + "x";
+      updatePrices(val);
     };
 
     updateText();
@@ -461,6 +653,7 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.dataset.multIndex = String(idx);
       writeIndexToLS(lsKey, idx);
       updateText();
+      btn.blur();
     });
 
     btn.dataset.upgradeInit = "1";
@@ -483,4 +676,4 @@ try {
       togglePwd.classList.add("fa-eye");
     }
   });
-} catch (error) {}
+} catch (error) { }

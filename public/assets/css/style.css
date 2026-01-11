@@ -449,7 +449,8 @@ ul#compteurs li{
 }
 
 .upgradesBody {
-    max-height: 56vh;
+    /* max-height: 56vh; */
+    margin-bottom: 17vh;
 }
 
 .leaderboard {
