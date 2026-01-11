@@ -1,4 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
+
+
+
   // Map des boutons -> modals -> fichiers PHP
   const popups = {
     shopBtn: { modalId: "shopModal", phpFile: "popups/shop.php" },
@@ -167,10 +170,12 @@ document.addEventListener("DOMContentLoaded", () => {
         updateMuteUI();
 
         muteBtn.addEventListener("click", () => {
-          const muted = !isMuted();
-          setMute(muted);
+          setMute(!isMuted());
           updateMuteUI();
+          updateMusicState();
         });
+
+        
 
 
         // Réattache les événements close pour le contenu chargé dynamiquement
@@ -257,6 +262,12 @@ document.addEventListener("DOMContentLoaded", () => {
   //############## Mute/unmute ##############
   const LS_MUTE_KEY = "settings.mute";
 
+  if (localStorage.getItem(LS_MUTE_KEY)===null){
+    setMute(false);
+  }
+  const bgMusic = new Audio("assets/sounds/Whistlestop_Rails.mp3");
+  bgMusic.loop = true;
+
   function isMuted() {
     return localStorage.getItem(LS_MUTE_KEY) === "true";
   }
@@ -276,11 +287,32 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateMuteUI() {
     const muteBtnImg = document.querySelector(".volumeBtn").querySelector("img");
     if (!muteBtnImg) return;
-  
+
     muteBtnImg.setAttribute("src", isMuted() ? "assets/images/icons/sound0-icon.png" : "assets/images/icons/sound2-icon.png");
-    //muteBtn.textContent = isMuted() ? "🔇 Son coupé" : "🔊 Son activé";
   }
-  
+
+  function updateMusicState() {
+    bgMusic.volume = getVolume();
+
+    if (isMuted()) {
+      bgMusic.pause();
+    } else {
+      bgMusic.play().catch(() => {
+        // autoplay bloqué tant que l'user n'a pas cliqué
+      });
+    }
+  }
+
+  function getVolume() {
+    return parseFloat(localStorage.getItem("settings.volume")) || 1;
+  }
+
+  document.addEventListener("click", () => {
+    updateMusicState();
+  }, { once: true });
+
+
+
 
 
 
