@@ -100,6 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         buyUpgradeBtns.forEach(btn => {
           btn.addEventListener("click", () => {
+
             const id = parseInt(btn.dataset.id, 10);
             const lvlEl = document.getElementById("upgradeLvl-" + id);
             const priceEl = document.getElementById("price-" + id);
@@ -132,22 +133,22 @@ document.addEventListener("DOMContentLoaded", () => {
             else {
               if (nbPeluches < price) {
                 btn.style.backgroundColor = "red";
-                const sound = new Audio();
-                sound.play();
-                playSound("assets/sounds/pou_nah.mp3",)
+                playSound("assets/sounds/pou_nah.mp3");
                 setTimeout(() => {
                   btn.style.backgroundColor = "";
                 }, 200);
-                return;
               }
-              btn.style.backgroundColor = "green";
-              setTimeout(() => {
-                btn.style.backgroundColor = "";
-              }, 200);
+              else {
+                btn.style.backgroundColor = "green";
+                playSound("assets/sounds/click.mp3");
+                setTimeout(() => {
+                  btn.style.backgroundColor = "";
+                }, 200);
 
 
-              lvl += 1;
-              nbPeluches -= price;
+                lvl += 1;
+                nbPeluches -= price;
+              }
             }
 
             // sauvegardes
@@ -174,9 +175,6 @@ document.addEventListener("DOMContentLoaded", () => {
           updateMuteUI();
           updateMusicState();
         });
-
-        
-
 
         // Réattache les événements close pour le contenu chargé dynamiquement
         modal.querySelectorAll(".close").forEach((btn) => {
@@ -262,7 +260,7 @@ document.addEventListener("DOMContentLoaded", () => {
   //############## Mute/unmute ##############
   const LS_MUTE_KEY = "settings.mute";
 
-  if (localStorage.getItem(LS_MUTE_KEY)===null){
+  if (localStorage.getItem(LS_MUTE_KEY) === null) {
     setMute(false);
   }
   const bgMusic = new Audio("assets/sounds/Whistlestop_Rails.mp3");
