@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
         modal.style.display = "block";
         document.body.style.overflow = "hidden";
 
-        // ############# CODE SPÉCIFIQUE AUX MODALS D'AMÉLIORATION ###################
+        // ############# AMÉLIORATIONS ###################
         if (upgradesBtns.includes(buttonId)) {
           setupUpgradeButton(modal, "baseUpgradesPerClicBtn", LS_KEYS.base);
           setupUpgradeButton(modal, "prestigeUpgradesPerClicBtn", LS_KEYS.prestige);
@@ -89,10 +89,13 @@ document.addEventListener("DOMContentLoaded", () => {
           buyUpgradeBtns.forEach(btn => {
             btn.addEventListener("click", () => {
               const id = parseInt(btn.dataset.id, 10);
-              const lvlEl = document.getElementById("upgradeLvl-" + id);
-              const priceEl = document.getElementById("price-" + id);
+              const lvlTxt = document.getElementById("upgradeLvl-" + id);
+              const priceTxt = document.getElementById("price-" + id);
 
-              let lvl = parseInt(lvlEl.textContent, 10);
+              // Récupération niveau actuel depuis le texte affiché
+              let lvl = parseInt(lvlTxt.textContent, 10);
+
+              // Récupération du multiplicateur d'achat
               let multText = baseUpgradesPerClicBtn.textContent
                 .split(":")[1]
                 .replace("x", "")
@@ -104,53 +107,81 @@ document.addEventListener("DOMContentLoaded", () => {
 
               if (!upgrade) return;
 
-              // calcul du prix
-              let price = parseInt(document.getElementById("price-" + id).dataset.base) + upgrade.Cout_mult * lvl;
-              console.log(document.getElementById("price-" + id).dataset.base + " + " + upgrade.Cout_mult + " * " + lvl + " = " + price);
-
-              // cas multiplicateur max
+              // Cas multiplicateur MAX
               if (multText === "max") {
-                const maxBuy = Math.floor(nbPeluches / price);
-                if (maxBuy <= 0) return;
+                let totalCost = 0;
+                let buyCount = 0;
+                let tempLvl = lvl;
 
-                lvl += maxBuy;
-                nbPeluches -= maxBuy * price;
-              }
-              // cas normal
-              else {
-                if (nbPeluches < price) {
+                // Calcule combien on peut acheter
+                while (true) {
+                  const nextPrice = upgrade.Cout_base + upgrade.Cout_mult * tempLvl;
+                  if (totalCost + nextPrice > nbPeluches) break;
+
+                  totalCost += nextPrice;
+                  buyCount++;
+                  tempLvl++;
+                }
+
+                if (buyCount === 0) {
                   btn.style.backgroundColor = "red";
                   playSound("assets/sounds/pou_nah.mp3");
-                  setTimeout(() => {
-                    btn.style.backgroundColor = "";
-                  }, 200);
+                  setTimeout(() => btn.style.backgroundColor = "", 200);
+                  return;
                 }
-                else {
-                  btn.style.backgroundColor = "green";
-                  playSound("assets/sounds/click.mp3");
-                  setTimeout(() => {
-                    btn.style.backgroundColor = "";
-                  }, 200);
 
-                  lvl += 1;
-                  nbPeluches -= price;
+                // Application de l'achat
+                lvl += buyCount;
+                nbPeluches -= totalCost;
+
+                btn.style.backgroundColor = "green";
+                playSound("assets/sounds/click.mp3");
+                setTimeout(() => btn.style.backgroundColor = "", 200);
+              }
+              // Cas multiplicateur normal (1, 10, 100, 500)
+              else {
+                const mult = parseInt(multText, 10);
+                let totalCost = 0;
+
+                // Calcule le coût total pour acheter 'mult' niveaux
+                for (let i = 0; i < mult; i++) {
+                  totalCost += upgrade.Cout_base + upgrade.Cout_mult * (lvl + i);
                 }
+
+                if (nbPeluches < totalCost) {
+                  btn.style.backgroundColor = "red";
+                  playSound("assets/sounds/pou_nah.mp3");
+                  setTimeout(() => btn.style.backgroundColor = "", 200);
+                  return;
+                }
+
+                // Application de l'achat
+                lvl += mult;
+                nbPeluches -= totalCost;
+
+                btn.style.backgroundColor = "green";
+                playSound("assets/sounds/click.mp3");
+                setTimeout(() => btn.style.backgroundColor = "", 200);
               }
 
-              // sauvegardes
+              // Sauvegardes
               setNbPeluches(nbPeluches);
-              document.getElementById("price-" + id).dataset.base = price;
-              lvlEl.textContent = lvl;
+              lvlTxt.textContent = lvl;
 
-              // nouveau prix affiché
-              priceEl.textContent = upgrade.Cout_base + upgrade.Cout_mult * lvl;
+              // Recalcul des prix selon le multiplicateur actuel
+              const currentMult = baseUpgradesPerClicBtn.textContent
+                .split(":")[1]
+                .replace("x", "")
+                .trim();
+              updatePrices(currentMult);
 
               btn.blur();
             });
           });
         }
 
-        // ############# CODE SPÉCIFIQUE AU MODAL SETTINGS ###################
+
+        // ############# SETTINGS ###################
         if (buttonId === "settingsBtn") {
           const muteBtn = document.querySelector(".volumeBtn");
 
@@ -189,18 +220,38 @@ document.addEventListener("DOMContentLoaded", () => {
       })
       .catch((err) => console.error("Erreur chargement popup :", err));
   }
+
   function updatePrices(mult) {
-    let id = 1;
-    let price;
+    const upgrades = JSON.parse(localStorage.getItem("upgrades")) || [];
 
-    while ((price = document.getElementById("price-" + id)) !== null) {
-      const basePrice = parseInt(price.dataset.base, 10);
-      price.textContent = basePrice + mult * upgradesMult[localStorage.getItem("upgrades.baseMult")];
-      id++;
-    }
+    upgrades.forEach(upgrade => {
+      const id = upgrade.ID_Amelioration;
+      const priceTxt = document.getElementById("price-" + id);
+      const lvlTxt = document.getElementById("upgradeLvl-" + id);
+
+      if (!priceTxt || !lvlTxt) return;
+
+      const currentLvl = parseInt(lvlTxt.textContent, 10);
+
+      if (mult === "max") {
+        // Affiche le prix du prochain niveau
+        const nextPrice = upgrade.Cout_base + upgrade.Cout_mult * currentLvl;
+        priceTxt.textContent = nextPrice + " (max)";
+      } else {
+        const multInt = parseInt(mult, 10);
+        let totalCost = 0;
+
+        // Calcule le coût total pour acheter 'mult' niveaux
+        for (let i = 0; i < multInt; i++) {
+          totalCost += upgrade.Cout_base + upgrade.Cout_mult * (currentLvl + i);
+        }
+
+        priceTxt.textContent = totalCost;
+      }
+
+      priceTxt.dataset.base = upgrade.Cout_base + upgrade.Cout_mult * currentLvl;
+    });
   }
-
-
 
   function setNbPeluches(value) {
     localStorage.setItem("nbPeluches", value);
