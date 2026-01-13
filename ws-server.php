@@ -51,10 +51,10 @@ class WS implements MessageComponentInterface {
 
     private function handleClick(int $user_id) {
         // Incrémente les peluches en utilisant incrementResource()
-        $peluches = incrementResource($user_id, 'Peluche', calculateClickBonus($user_id, 1));
+        $peluches = incrementResource($user_id, 'nbPeluches', calculateClickBonus($user_id, 1));
 
         // Envoie la nouvelle valeur au joueur connecté
-        $this->broadcastResource($user_id, 'Peluche', $peluches);
+        $this->broadcastResource($user_id, 'nbPeluches', $peluches);
 
         echo "Clic traité pour $user_id : peluches = $peluches\n";
     }

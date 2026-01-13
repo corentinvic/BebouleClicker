@@ -35,7 +35,7 @@ ws.onmessage = (event) => {
 function updateUIFromStorage() {
     const ressources = JSON.parse(localStorage.getItem("ressources") || "{}");
     document.querySelector("#cptPeluches").textContent =
-        "nb peluches : " + (ressources["Peluche"] || 0);
+        "nb peluches : " + (ressources["nbPeluches"] || 0);
     // Ajouter ici autres mises à jour : Prestige, Méfiance, Améliorations...
 }
 
