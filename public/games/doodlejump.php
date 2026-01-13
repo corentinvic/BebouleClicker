@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,7 +27,7 @@
       background: #BDB175;
       border-radius: 30px;
       padding: 40px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
       max-width: 550px;
     }
 
@@ -59,7 +60,7 @@
       color: white;
       font-weight: bold;
       font-size: 1.2rem;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
     }
 
     .current-score {
@@ -74,7 +75,7 @@
       border: 4px solid #716A44;
       border-radius: 15px;
       background: #87CEEB;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
       display: block;
     }
 
@@ -99,7 +100,7 @@
       padding: 40px;
       border-radius: 20px;
       text-align: center;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
     }
 
     .game-over-content h2 {
@@ -123,13 +124,13 @@
       cursor: pointer;
       font-weight: bold;
       margin-top: 20px;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
       transition: transform 0.2s, box-shadow 0.2s;
     }
 
     .restart-btn:hover {
       transform: scale(1.05);
-      box-shadow: 0 7px 20px rgba(0,0,0,0.3);
+      box-shadow: 0 7px 20px rgba(0, 0, 0, 0.3);
     }
 
     .restart-btn:active {
@@ -141,6 +142,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="game-container">
     <div class="score-board">
@@ -150,7 +152,7 @@
 
     <div class="canvas-wrapper">
       <canvas id="gameCanvas" width="450" height="600"></canvas>
-      
+
       <div id="gameOverScreen" class="game-over-screen">
         <div class="game-over-content">
           <h2>Game Over!</h2>
@@ -167,16 +169,24 @@
     const highScoreEl = document.getElementById('highScore');
     const gameOverScreen = document.getElementById('gameOverScreen');
 
-     // Charger l'image de la balle
+    // Charger l'image de la balle
     const ballImage = new Image();
-    ballImage.src = 'assets/images/beboule.png';
+    ballImage.src = '../assets/images/icons/games-icons/doodlejump.png';
     let imageLoaded = false;
     ballImage.onload = () => {
       imageLoaded = true;
     };
 
     let game = {
-      player: { x: 200, y: 400, width: 60, height: 60, velocityY: 0, velocityX: 0 },
+      player: {
+        x: 200,
+        y: 400,
+        width: 60,
+        height: 60,
+        velocityY: 0,
+        velocityX: 0,
+        direction: 'right'
+      },
       platforms: [],
       cameraY: 0,
       keys: {},
@@ -217,43 +227,50 @@
     function drawPlayer() {
       const p = game.player;
       const drawY = p.y - game.cameraY;
-      
+
       if (imageLoaded) {
-        // Dessiner l'image chargée
-        ctx.drawImage(ballImage, p.x, drawY, p.width, p.height);
+        ctx.save();
+        if (p.direction === 'left') {
+          ctx.translate(p.x + p.width / 2, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(ballImage, -p.width / 2, drawY, p.width, p.height);
+        } else {
+          ctx.drawImage(ballImage, p.x, drawY, p.width, p.height);
+        }
+        ctx.restore();
       } else {
         // Dessiner une balle simple en attendant le chargement
         ctx.save();
-        ctx.translate(p.x + p.width/2, drawY + p.height/2);
-        
+        ctx.translate(p.x + p.width / 2, drawY + p.height / 2);
+
         // Balle principale avec dégradé radial
-        const gradient = ctx.createRadialGradient(-10, -10, 5, 0, 0, p.width/2);
+        const gradient = ctx.createRadialGradient(-10, -10, 5, 0, 0, p.width / 2);
         gradient.addColorStop(0, '#FF9999');
         gradient.addColorStop(0.4, '#FF6B6B');
         gradient.addColorStop(1, '#CC4444');
-        
+
         ctx.fillStyle = gradient;
         ctx.beginPath();
-        ctx.arc(0, 0, p.width/2, 0, Math.PI * 2);
+        ctx.arc(0, 0, p.width / 2, 0, Math.PI * 2);
         ctx.fill();
-        
+
         // Contour épais
         ctx.strokeStyle = '#AA3333';
         ctx.lineWidth = 4;
         ctx.stroke();
-        
+
         // Reflet lumineux pour effet 3D brillant
         ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
         ctx.beginPath();
         ctx.arc(-12, -12, 10, 0, Math.PI * 2);
         ctx.fill();
-        
+
         // Petit reflet secondaire
         ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
         ctx.beginPath();
         ctx.arc(8, 8, 6, 0, Math.PI * 2);
         ctx.fill();
-        
+
         ctx.restore();
       }
     }
@@ -262,10 +279,10 @@
     function drawPlatforms() {
       game.platforms.forEach(platform => {
         const drawY = platform.y - game.cameraY;
-        
+
         // Plateforme principale
         const gradient = ctx.createLinearGradient(platform.x, drawY, platform.x, drawY + platform.height);
-        
+
         if (platform.type === 'moving') {
           gradient.addColorStop(0, '#4ECDC4');
           gradient.addColorStop(1, '#44A8A0');
@@ -273,15 +290,15 @@
           gradient.addColorStop(0, '#95E1D3');
           gradient.addColorStop(1, '#7BC9BA');
         }
-        
+
         ctx.fillStyle = gradient;
         ctx.fillRect(platform.x, drawY, platform.width, platform.height);
-        
+
         // Bordure
         ctx.strokeStyle = platform.type === 'moving' ? '#3AAFA9' : '#6BB7AA';
         ctx.lineWidth = 2;
         ctx.strokeRect(platform.x, drawY, platform.width, platform.height);
-        
+
         // Décoration
         ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
         ctx.fillRect(platform.x + 5, drawY + 3, platform.width - 10, 4);
@@ -291,7 +308,7 @@
     // Mettre à jour le jeu
     function updateGame() {
       const p = game.player;
-      
+
       // Mouvement horizontal
       if (game.keys['ArrowLeft'] || game.keys['a'] || game.keys['A']) {
         p.velocityX = -game.moveSpeed;
@@ -300,42 +317,42 @@
       } else {
         p.velocityX *= 0.8;
       }
-      
+
       p.x += p.velocityX;
-      
+
       // Téléportation sur les côtés
       if (p.x > canvas.width) p.x = 0;
       if (p.x < -p.width) p.x = canvas.width;
-      
+
       // Gravité
       p.velocityY += game.gravity;
       p.y += p.velocityY;
-      
+
       // Collision avec plateformes (seulement en descendant)
       if (p.velocityY > 0) {
         game.platforms.forEach(platform => {
           if (p.x + p.width > platform.x &&
-              p.x < platform.x + platform.width &&
-              p.y + p.height > platform.y &&
-              p.y + p.height < platform.y + platform.height + 10 &&
-              p.velocityY > 0) {
+            p.x < platform.x + platform.width &&
+            p.y + p.height > platform.y &&
+            p.y + p.height < platform.y + platform.height + 10 &&
+            p.velocityY > 0) {
             p.velocityY = game.jumpPower;
           }
         });
       }
-      
+
       // Déplacer la caméra
       if (p.y < canvas.height / 2 + game.cameraY) {
         const diff = canvas.height / 2 + game.cameraY - p.y;
         game.cameraY -= diff;
-        
+
         const currentScore = Math.floor(-game.cameraY / 10);
         if (currentScore > game.score) {
           game.score = currentScore;
           scoreEl.textContent = game.score;
         }
       }
-      
+
       // Déplacer plateformes mobiles
       game.platforms.forEach(platform => {
         if (platform.type === 'moving') {
@@ -345,7 +362,7 @@
           }
         }
       });
-      
+
       // Générer nouvelles plateformes
       const lowestPlatform = Math.min(...game.platforms.map(p => p.y));
       if (lowestPlatform > game.cameraY - 100) {
@@ -358,10 +375,10 @@
           direction: Math.random() > 0.5 ? 1 : -1
         });
       }
-      
+
       // Supprimer plateformes hors écran
       game.platforms = game.platforms.filter(p => p.y < game.cameraY + canvas.height + 100);
-      
+
       // Game Over
       if (p.y > game.cameraY + canvas.height) {
         game.gameOver = true;
@@ -372,27 +389,34 @@
         gameOverScreen.classList.add('show');
         return false;
       }
-      
+
       return true;
     }
 
     // Boucle de jeu
     function gameLoop() {
       if (game.gameOver) return;
-      
+
       const continueGame = updateGame();
       if (!continueGame) return;
-      
+
       drawBackground();
       drawPlatforms();
       drawPlayer();
-      
+
       game.animationId = requestAnimationFrame(gameLoop);
     }
 
     // Redémarrer le jeu
     function restartGame() {
-      game.player = { x: 200, y: 400, width: 60, height: 60, velocityY: 0, velocityX: 0 };
+      game.player = {
+        x: 200,
+        y: 400,
+        width: 60,
+        height: 60,
+        velocityY: 0,
+        velocityX: 0
+      };
       game.cameraY = 0;
       game.score = 0;
       game.gameOver = false;
@@ -405,9 +429,10 @@
     // Gestion des touches
     window.addEventListener('keydown', (e) => {
       game.keys[e.key] = true;
-      if (e.key === ' ') {
-        e.preventDefault();
-      }
+      if (e.key === ' ') e.preventDefault();
+
+      if (e.key === 'ArrowLeft') game.player.direction = 'left';
+      if (e.key === 'ArrowRight') game.player.direction = 'right';
     });
 
     window.addEventListener('keyup', (e) => {
@@ -419,4 +444,5 @@
     gameLoop();
   </script>
 </body>
+
 </html>

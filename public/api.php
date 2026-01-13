@@ -19,13 +19,101 @@ function getNbPeluches($userid)
     return (int)$stmt->fetchColumn();
 }
 
-function getTags($userid)
+function getRessources($userid)
 {
     global $pdo;
-    $stmt = $pdo->prepare("SELECT t.Nom_Tag FROM Joueur_Tag jt JOIN Tag t ON jt.ID_Tag = t.ID_TAG WHERE jt.ID_Joueur = :userid");
+    $stmt = $pdo->prepare("
+        SELECT ID_Ressource, Quantite
+        FROM joueur_ressource
+        WHERE ID_Joueur = :userid
+    ");
     $stmt->execute([":userid" => $userid]);
-    return $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
 }
+
+
+// Renvoie soit tous les tags, soit tous les tags du joueur
+function getTags($userid = null)
+{
+    global $pdo;
+
+    if ($userid === null) {
+        // Récupérer tous les tags
+        $stmt = $pdo->prepare("SELECT * FROM Tag");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Récupérer les tags du joueur
+    $stmt = $pdo->prepare("
+        SELECT t.*
+        FROM Joueur_Tag jt
+        JOIN Tag t ON jt.ID_Tag = t.ID_Tag
+        WHERE jt.ID_Joueur = :userid
+    ");
+    $stmt->execute([":userid" => $userid]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+
+function getUpgrades(): array
+{
+    global $pdo;
+    $stmt = $pdo->query("SELECT * FROM amelioration");
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+
+function setHighScore($userid, $game, $score)
+{
+    global $pdo;
+
+    $minijeux = ["angrybird", "doodlejump"];
+    if (!in_array($game, $minijeux)) {
+        return;
+    }
+
+    $stmt = $pdo->prepare("
+        INSERT INTO Highscore (ID_Joueur, MiniJeu, Score)
+        VALUES (:uid, :game, :score)
+        ON DUPLICATE KEY UPDATE Score = GREATEST(Score, VALUES(Score))
+    ");
+    return $stmt->execute([":score" => $score, ":userid" => $userid, ":game" => $game]);
+}
+
+function getHighScore($userid)
+{
+    global $pdo;
+
+    $minijeux = ["angrybird", "doodlejump", "beboulecle12", "beboulejack"];
+
+    $stmt = $pdo->prepare("SELECT MiniJeu, Score FROM Highscore WHERE ID_Joueur = :userid");
+    $stmt->execute([
+        ':userid' => $userid
+    ]);
+
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    // Tableau final : MiniJeu -> Score
+    $highscores = [];
+
+    // Remplir les scores existants
+    foreach ($rows as $row) {
+        $highscores[$row['MiniJeu']] = $row['Score'];
+    }
+
+    // Ajouter les jeux manquants avec score = 0
+    foreach ($minijeux as $jeu) {
+        if (!isset($highscores[$jeu])) {
+            $highscores[$jeu] = 0;
+        }
+    }
+
+    return $highscores;
+}
+
+
 
 function claimAchievement($id_user, $id_succes)
 {
@@ -50,6 +138,13 @@ function getUserByUsername($username)
     $stmt = $pdo->prepare("SELECT * FROM joueur WHERE Pseudo = ?");
     $stmt->execute([$username]);
     return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+function getNbJoueurs()
+{
+    global $pdo;
+    $stmt = $pdo->query("SELECT COUNT(*) FROM Joueur");
+    return (int) $stmt->fetchColumn();
 }
 
 function generateUsername(string $prefix = 'beboule', int $maxAttempts = 1000): string
@@ -101,47 +196,45 @@ function handlePostForm(string $formType, array $expectedFields)
 
     $data = [];
     $errors = [];
-    //stockage de tous les champs expected dans $data
-    $optionalFields = ['pseudo']; // champs qui peuvent être vides
+    $optionalFields = ['pseudo'];
+
     foreach ($expectedFields as $field) {
         $value = trim($_POST[$field] ?? '');
         $data[$field] = $value;
 
-        // Validation obligatoire uniquement si le champ n'est pas optionnel
         if ($value === '' && !in_array($field, $optionalFields)) {
             $errors[] = "Le champ '$field' est requis.";
         }
     }
 
-
     if ($formType === 'register') {
-        if (!empty($data['mail']) && !filter_var($data['mail'], FILTER_VALIDATE_EMAIL)) $errors[] = "Adresse e-mail invalide.";
-        if (!empty($data['password']) && strlen($data['password']) < 8) $errors[] = "Le mot de passe doit contenir au moins 8 caractères.";
+        if (!empty($data['mail']) && !filter_var($data['mail'], FILTER_VALIDATE_EMAIL))
+            $errors[] = "Adresse e-mail invalide.";
+        if (!empty($data['password']) && strlen($data['password']) < 8)
+            $errors[] = "Le mot de passe doit contenir au moins 8 caractères.";
     }
 
-    //s'il y a une quelconque erreur, on la renvoie avant de continuer
     if (!empty($errors)) return ['errors' => $errors, 'result' => null];
 
     if ($formType === 'login') {
-        $res = handleLogin($data['mail'] ?? '', $data['password']);
-        //dans le cas d'une erreur renvoyée par handleLogin
-        if (is_array($res) && isset($res['success']) && $res['success'] === false) {
-            return ['errors' => [$res['error'] ?? 'Erreur connexion'], 'result' => null];
-        }
-        // SUCCÈS : retourne résultat clair
+        $res = handleLogin($data['mail'], $data['password']);
+        if ($res['success'] === false)
+            return ['errors' => [$res['error']], 'result' => null];
+        
         return ['errors' => [], 'result' => $res];
     }
 
     if ($formType === 'register') {
-        $res = handleSignIn($data['pseudo'] ?? null, $data['mail'], $data['password']);
-        if (is_array($res) && isset($res['success']) && $res['success'] === false) {
-            return ['errors' => [$res['error'] ?? 'Erreur inscription'], 'result' => null];
-        }
+        $res = handleSignIn($data['pseudo'], $data['mail'], $data['password']);
+        if ($res['success'] === false)    
+            return ['errors' => [$res['error']], 'result' => null];
+        
         return ['errors' => [], 'result' => $res];
     }
 
-    return ['errors' => ["Type de formulaire inconnu : $formType"], 'result' => null];
+    return ['errors' => ["Type de formulaire inconnu"], 'result' => null];
 }
+
 
 
 // Fonction pour gérer la connexion de l'utilisateur
@@ -205,21 +298,22 @@ function handleSignIn(?string $username, string $email, string $password): array
         ]);
         $newId = (int)$pdo->lastInsertId();
 
-        // initialisation ressource
-        $stmt = $pdo->query('SELECT ID_Ressource FROM ressource ORDER BY ID_Ressource ASC');
-        $ressource = $stmt->fetchAll(PDO::FETCH_COLUMN);
-        foreach ($ressource as $ressid) {
-            $stmtIns = $pdo->prepare('INSERT INTO joueur_ressource (ID_Joueur, ID_Ressource, Quantite) VALUES (:userid, :ressid, 0)');
-            $stmtIns->execute([':userid' => $newId, ':ressid' => $ressid]);
-        }
+        //deprecated => remplacé par un trigger directement dans la BDD
+        // // initialisation ressource
+        // $stmt = $pdo->query('SELECT ID_Ressource FROM ressource ORDER BY ID_Ressource ASC');
+        // $ressource = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        // foreach ($ressource as $ressid) {
+        //     $stmtIns = $pdo->prepare('INSERT INTO joueur_ressource (ID_Joueur, ID_Ressource, Quantite) VALUES (:userid, :ressid, 0)');
+        //     $stmtIns->execute([':userid' => $newId, ':ressid' => $ressid]);
+        // }
 
-        // initialisation améliorations
-        $stmt = $pdo->query('SELECT ID_Amelioration FROM amelioration ORDER BY ID_Amelioration ASC');
-        $ameliorations = $stmt->fetchAll(PDO::FETCH_COLUMN);
-        foreach ($ameliorations as $upgradeid) {
-            $stmtIns = $pdo->prepare('INSERT INTO joueur_amelioration (ID_Joueur, ID_Amelioration, Niveau_Amelioration) VALUES (:userid, :upgradeid, 0)');
-            $stmtIns->execute([':userid' => $newId, ':upgradeid' => $upgradeid]);
-        }
+        // // initialisation améliorations
+        // $stmt = $pdo->query('SELECT ID_Amelioration FROM amelioration ORDER BY ID_Amelioration ASC');
+        // $ameliorations = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        // foreach ($ameliorations as $upgradeid) {
+        //     $stmtIns = $pdo->prepare('INSERT INTO joueur_amelioration (ID_Joueur, ID_Amelioration, Niveau_Amelioration) VALUES (:userid, :upgradeid, 0)');
+        //     $stmtIns->execute([':userid' => $newId, ':upgradeid' => $upgradeid]);
+        // }
 
         $user = ['ID_Joueur' => $newId, 'Mail' => $email];
         loginUser($user);
@@ -270,6 +364,32 @@ function checkLogin()
         exit();
     }
 }
+
+
+function initLocalStorage()
+{
+    $ressources = getRessources($_SESSION['user_id']);
+    $upgrades = getUpgrades();
+?>
+    <script>
+        const phpData = <?= json_encode([
+                            "nbPeluches"   => (int)$ressources['1'],
+                            "nbPrestiges"  => (int)$ressources['2'],
+                            "nbMefiances"  => (int)$ressources['3'],
+                            "upgrades"     => $upgrades
+                        ]) ?>;
+
+        Object.entries(phpData).forEach(([key, value]) => {
+            if (typeof value === "object") {
+                localStorage.setItem(key, JSON.stringify(value));
+            } else {
+                localStorage.setItem(key, value);
+            }
+        });
+    </script>
+<?php
+}
+
 
 
 

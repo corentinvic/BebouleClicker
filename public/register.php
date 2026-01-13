@@ -10,6 +10,10 @@ if (!empty($response['result']) && $response['result']['success']) {
 
 ?>
 
+<header>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+</header>
+
 <main class="green-bg" id="registerPage">
     <p id="welcomeMsg">Bienvenue sur Beboule Clicker v12 <br>Veuillez vous connecter pour accéder aux fonctionnalités</p>
 
@@ -28,7 +32,10 @@ if (!empty($response['result']) && $response['result']['success']) {
             <label for="mail">Mail</label>
             <input type="text" name="mail" id="mailTxt" placeholder="Entrez votre email">
             <label for="password">Mot de passe</label>
-            <input type="password" name="password" id="passwordTxt" required placeholder="Entrez votre mot de passe">
+            <div class="passwordBox">
+                <input type="password" name="password" id="passwordTxt" required placeholder="Entrez votre mot de passe">
+                <i id="togglePwd" class="fa-solid fa-eye-slash"></i>
+            </div>
             <input type="submit" value="Valider">
         </form>
         <a href="login.php">J'ai déjà un compte</a>

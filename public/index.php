@@ -1,6 +1,8 @@
 <?php
 include "./includes/header.php";
 // include "./shopFunctions.php";
+require_once "./api.php";
+initLocalStorage();
 ?>
 
 

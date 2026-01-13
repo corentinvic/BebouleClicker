@@ -1,3 +1,10 @@
+<?php
+    require_once "../api.php";
+    session_start();
+    $highscore = getHighScore($_SESSION["user_id"])["angrybird"];
+    // var_dump($highscore);
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -233,11 +240,38 @@
         const FRICTION = 0.99;
         const MAX_DRAG_DISTANCE = 100;
         const MIN_IMPACT_SPEED = 3;
+
+        function saveHighscoreToServer(game, score) {
+            fetch('ajax_set_highscore.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ game: game, score: score })
+            })
+            .then(resp => resp.json())
+            .then(data => {
+                if (data.success) {
+                highscore = score; // mettre à jour côté client
+                console.log('Highscore saved');
+                } else {
+                console.warn('Failed to save highscore:', data.error);
+                }
+            })
+            .catch(err => {
+                console.error('Network error saving highscore:', err);
+            });
+        }
+
         
         function loadLevel(levelIndex) {
             if (levelIndex >= levels.length) {
                 // Tous les niveaux terminés
                 return;
+            }
+
+            let highscore = <?= (int)$highscore ?>;
+
+            if(levelIndex>highscore){
+                saveHighscoreToServer('angrybird', levelIndex);
             }
             
             const level = levels[levelIndex];

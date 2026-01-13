@@ -7,24 +7,47 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "normal");
 
 <div class="modal-content upgradesModals">
 
+    <span class="close">V</span>
     <span>Améliorations</span>
     <button id="baseUpgradesPerClicBtn">Achat d'améliorations : x1</button>
 
     <!-- Ameliorations -->
-    <div class="upgradesBody scrollable">
+    <div class="upgradesBody scrollableClass">
         <?php if (!empty($upgrades) && is_array($upgrades)): ?>
             <?php foreach ($upgrades as $u): ?>
                 <?php
                 // Protection si les clefs manquent
                 $id = htmlspecialchars($u['ID_Amelioration'] ?? '?');
-                $name = htmlspecialchars($u['nom_amelioration'] ?? 'Nom inconnu');
+                $name = htmlspecialchars($u['nom_amelioration'] ?? 'Inconnu');
                 $desc = htmlspecialchars($u['Description'] ?? 'Aucune description');
                 $level = htmlspecialchars($u['Niveau_amelioration']);
+                $price = htmlspecialchars($u['Cout_base'] + $u["Cout_mult"] * $level);
+                $iconPath = "assets/images/icons/upgrades/" . slugify($name) . ".png";
                 ?>
                 <div id="upgrade-<?= $id ?>" class="upgradeItem">
                     <p><?= $name ?></p>
-                    <p><?= $desc ?></p>
-                    <p><?= $level ?></p>
+                    <?php
+                    $parts = preg_split('/\(/', $desc, 2); // on coupe en max 2 morceaux
+
+                    $before = trim($parts[0]);                  // avant les parenthèses
+                    $inside = isset($parts[1])
+                        ? '(' . rtrim($parts[1], ')') . ')'    // on referme la parenthèse proprement
+                        : '';                                   // si rien -> vide
+                    ?>
+                    <p class="upgradeDesc">
+                        <?= $before !== '' ? htmlspecialchars($before) : "Rien" ?>
+                    </p>
+
+                    <p class="upgradeDesc upgradeDescEffect">
+                        <?= htmlspecialchars($inside) ?>
+                    </p>
+                    <img src="<?= $iconPath ?>" alt="icon">
+                    <span id="upgradeBar-<?= $name ?>"></span>
+                    <p id="upgradeLvl-<?= $id ?>" data-base="<?= $level ?>"><?= $level ?></p>
+                    <span>
+                        <p id="price-<?= $id ?>" data-base="<?= $u['Cout_base'] ?>"><?= $price ?></p>
+                        <p>P</p>
+                    </span>
                     <button class="buy-upgrade-btn" data-id="<?= $id ?>">Acheter</button>
                 </div>
             <?php endforeach; ?>
