@@ -1488,6 +1488,7 @@ ul#compteurs li{
 .achievementItem:hover {
     background-color: rgba(255, 255, 255, 0.5);
     transform: translateX(5px);
+    cursor: pointer;
 }
 
 .achievementItem img {

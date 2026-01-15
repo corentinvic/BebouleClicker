@@ -1,3 +1,4 @@
+USE beboule_clicker_v12;
 DROP TABLE IF EXISTS Joueur_Amelioration;
 DROP TABLE IF EXISTS Joueur_Ressource;
 DROP TABLE IF EXISTS Joueur_Cosmetique;
@@ -88,7 +89,8 @@ CREATE TABLE IF NOT EXISTS Joueur_Tag(
 CREATE TABLE IF NOT EXISTS Succes(
     ID_Succes INT PRIMARY KEY AUTO_INCREMENT,
     Nom_Succes VARCHAR(50),
-    Description VARCHAR(255)
+    Description VARCHAR(255),
+    Recompense VARCHAR(255)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS Joueur_Succes(
@@ -176,9 +178,16 @@ INSERT INTO Tag (Nom_Tag) VALUES
 ('Pro');
 
 -- ################# SUCCES #################
-INSERT INTO Succes (Nom_Succes, Description) VALUES
-('Premier clic', 'Félicitations pour ton premier clic !'),
-('100 peluches', 'Tu as accumulé 100 peluches');
+INSERT INTO Succes (Nom_Succes, Description, Recompense) VALUES
+('Premier clic', 'Félicitations pour ton premier clic !', 'c:1'),
+('Cliquer 67 fois', '69>67 ikiag', 'skin:beboule_67'),
+('Cliquer 1212 fois', '', 'c:12'),
+('Amasser 12 Jaloux', '', 'easteregg:shop_secret'),
+('Amasser 120 gribouilles', '', 'skin:gribouille'),
+('Acheter la 1ère amélioration', '', 'c:10'),
+('Atteindre le niveau 12 sur une amélioration', '', 'c:100'),
+('Atteindre le niveau 1212 sur une amélioration', '', 'message:wtf t''as une vie frero, va bosser t''as cru on allait recompenser un chomeur comme toi ?? Espece de nullos.'),
+('Trouver le succès caché', '', 'skin:beboule_carton');
 
 -- ################# RELATIONS JOUEUR #################
 -- Ressources des joueurs
