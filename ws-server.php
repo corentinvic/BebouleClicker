@@ -1,5 +1,5 @@
 <?php
-error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE); // Masque les warnings deprecated
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
 
 require __DIR__ . '/db.php';
 require __DIR__ . '/vendor/autoload.php';
@@ -11,18 +11,27 @@ use Ratchet\Http\HttpServer;
 use Ratchet\WebSocket\WsServer;
 
 class WS implements MessageComponentInterface {
-    private $clients;
-    private $users = [];
+
+    private \SplObjectStorage $clients;
+    private array $users = [];
 
     public function __construct() {
         $this->clients = new \SplObjectStorage();
         echo "Serveur WebSocket prêt...\n";
     }
 
+    /* =========================
+       CONNEXION
+    ========================= */
+
     public function onOpen(ConnectionInterface $conn) {
         $this->clients->attach($conn);
         echo "Nouvelle connexion\n";
     }
+
+    /* =========================
+       RÉCEPTION MESSAGES
+    ========================= */
 
     public function onMessage(ConnectionInterface $from, $msg) {
         $data = json_decode($msg, true);
@@ -31,54 +40,65 @@ class WS implements MessageComponentInterface {
         $user_id = $from->user_id ?? null;
 
         switch ($data['action']) {
+
             case 'identify':
-                $user_id = intval($data['user_id']);
+                $user_id = (int) $data['user_id'];
                 $from->user_id = $user_id;
-                $this->users[$user_id][] = $from; // stocke plusieurs connexions possibles
+                $this->users[$user_id][] = $from;
+
                 echo "User identifié : $user_id\n";
                 $this->sendAllResources($user_id);
                 break;
 
             case 'click':
-                if ($user_id !== null) $this->handleClick($user_id);
+                if ($user_id !== null) {
+                    $this->handleClick($user_id);
+                }
                 break;
 
             case 'sync_all':
-                if ($user_id !== null) $this->sendAllResources($user_id);
+                if ($user_id !== null) {
+                    $this->sendAllResources($user_id);
+                }
                 break;
+
+            default:
+                echo "Action WS inconnue : {$data['action']}\n";
         }
     }
 
-    private function handleClick(int $user_id) {
-        // Incrémente les peluches en utilisant incrementResource()
-        $peluches = incrementResource($user_id, 'nbPeluches', calculateClickBonus($user_id, 1));
+    /* =========================
+       MÉTIER
+    ========================= */
 
-        // Envoie la nouvelle valeur au joueur connecté
-        $this->broadcastResource($user_id, 'nbPeluches', $peluches);
+    private function handleClick(int $user_id): void {
+        // Incrément métier
+        $newValue = incrementResource(
+            $user_id,
+            'Peluche',
+            calculateClickBonus($user_id, 1)
+        );
 
-        echo "Clic traité pour $user_id : peluches = $peluches\n";
+        // Diffusion métier avec mapping clé front
+        $this->broadcastResource($user_id, 'Peluche', $newValue);
+
+        echo "Clic traité pour $user_id : nbPeluches = $newValue\n";
     }
 
-    private function broadcastResource(int $user_id, string $key, $value) {
+    private function sendAllResources(int $user_id): void {
         if (!isset($this->users[$user_id])) return;
 
-        foreach ($this->users[$user_id] as $conn) {
-            $conn->send(json_encode([
-                'type' => 'update_resource',
-                'key' => $key,
-                'value' => $value
-            ]));
+        $resources = getAllResources($user_id);
+
+        // Mapping serveur -> front
+        $mappedResources = [];
+        foreach ($resources as $key => $val) {
+            $mappedResources[$this->mapKeyToFront($key)] = $val;
         }
-    }
-
-    private function sendAllResources(int $user_id) {
-        if (!isset($this->users[$user_id])) return;
-
-        $resources = getAllResources($user_id); // récupère tout depuis db.php
 
         $payload = json_encode([
             'type' => 'sync_all',
-            'resources' => $resources
+            'resources' => $mappedResources
         ]);
 
         foreach ($this->users[$user_id] as $conn) {
@@ -88,28 +108,60 @@ class WS implements MessageComponentInterface {
         echo "Sync complète envoyée à $user_id\n";
     }
 
+    private function broadcastResource(int $user_id, string $key, mixed $value): void {
+        if (!isset($this->users[$user_id])) return;
+
+        $mappedKey = $this->mapKeyToFront($key);
+
+        foreach ($this->users[$user_id] as $conn) {
+            $conn->send(json_encode([
+                'type'  => 'update_resource',
+                'key'   => $mappedKey,
+                'value' => $value
+            ]));
+        }
+    }
+
+    private function mapKeyToFront(string $key): string {
+        switch($key) {
+            case 'Peluche': return 'nbPeluches';
+            case 'Prestige': return 'prestige';
+            case 'Méfiance': return 'mefiance';
+            default: return $key;
+        }
+    }
+
+    /* =========================
+       FERMETURE / ERREURS
+    ========================= */
+
     public function onClose(ConnectionInterface $conn) {
         $this->clients->detach($conn);
 
-        if (isset($conn->user_id) && isset($this->users[$conn->user_id])) {
-            // Supprime la connexion spécifique
+        if (isset($conn->user_id, $this->users[$conn->user_id])) {
             $this->users[$conn->user_id] = array_filter(
                 $this->users[$conn->user_id],
                 fn($c) => $c !== $conn
             );
-            if (empty($this->users[$conn->user_id])) unset($this->users[$conn->user_id]);
+
+            if (empty($this->users[$conn->user_id])) {
+                unset($this->users[$conn->user_id]);
+            }
         }
 
         echo "Connexion fermée\n";
     }
 
     public function onError(ConnectionInterface $conn, \Exception $e) {
-        echo "Erreur : {$e->getMessage()}\n";
+        echo "Erreur WS : {$e->getMessage()}\n";
         $conn->close();
     }
 }
 
-// Lancement du serveur WebSocket
+/* =========================
+   LANCEMENT SERVEUR
+========================= */
+
 $server = IoServer::factory(
     new HttpServer(new WsServer(new WS())),
     8081,
