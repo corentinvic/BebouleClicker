@@ -1580,6 +1580,27 @@ button.unclaimed-achievement-btn:hover {
     scrollbar-color: #6b6b6b rgba(0, 0, 0, 0.1);
 }
 
+.success-notification {
+    position: fixed;
+    top: 2%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    
+    background: linear-gradient(135deg, #aae5a4 0%, #764ba2 100%);
+    color: white;
+    padding: 20px 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    
+    animation: slideDown 0.5s ease-out, fadeOut 0.5s ease-in 2.5s forwards;
+    
+    text-align: center;
+    min-width: 300px;
+    max-width: 90vw;
+    pointer-events: none;
+}
+
 /* Animation pour l'ouverture */
 @keyframes achievementsSlideIn {
     from {
