@@ -15,27 +15,32 @@ include "../popupFunctions.php";
       </p>
     </div>
     <div id="profilInformation">
-      <?php
-      $user = getUserByEmail($_SESSION['email']);
-      $temps = (int)$user["Temps_jeu"];
-      ?>
-
-      <p>Temps de jeu : <?= formatSecondsVerbose($temps) ?></p>
-      <?php 
-        $rangPerso = getRank(getUserByEmail($_SESSION["email"])["ID_Joueur"]);
-        $totalJoueurs = getNbJoueurs();
-        $pourcentage = $rangPerso/$totalJoueurs*100;
-      ?>
-      <p>Rang personnel : <?= htmlspecialchars($rangPerso) ?>/<?= htmlspecialchars($totalJoueurs) ?> (top <?= htmlspecialchars($pourcentage) ?>%)</p>
-      <p>Easter eggs : <?= 12 ?></p>
-      <div id="profilInformationTags">
-        <p>Tags :</p>
+      <img src="assets/images/icons/beboule.png">
+      <div id="profilInformation1">
         <?php
-        $tags = getTags(getUserByEmail($_SESSION['email'])['ID_Joueur']);
-        foreach ($tags as $tag): ?>
-          <span><?= $tag["Nom_Tag"] ?></span>
-        <?php endforeach; ?>
+        $user = getUserByEmail($_SESSION['email']);
+        $temps = (int)$user["Temps_jeu"];
+        ?>
+
+        <p>Temps de jeu : <?= formatSecondsVerbose($temps) ?></p>
+        <?php 
+          $rangPerso = getRank(getUserByEmail($_SESSION["email"])["ID_Joueur"]);
+          $totalJoueurs = getNbJoueurs();
+          $pourcentage = $rangPerso/$totalJoueurs*100;
+        ?>
+        <p>Rang personnel : <?= htmlspecialchars($rangPerso) ?>/<?= htmlspecialchars($totalJoueurs) ?> (top <?= htmlspecialchars($pourcentage) ?>%)</p>
+        <p>Easter eggs : <?= 12 ?></p>
       </div>
+    </div>
+    <div id="profilInformationTags">
+      <p>Tags :</p>
+      <?php
+      $tags = getTags(getUserByEmail($_SESSION['email'])['ID_Joueur']);
+      foreach ($tags as $tag): ?>
+        <span><?= $tag["Nom_Tag"] ?></span>
+      <?php endforeach; ?>
+    </div>
+    <div id="profilButton">
       <form action="" method="get">
         <button>Partager stats</button>
         <button>Modifier profil</button>

@@ -113,13 +113,87 @@ function getHighScore($userid)
     return $highscores;
 }
 
-
-
-function claimAchievement($id_user, $id_succes)
+function claimAchievement($userid, $id_succes)
 {
     global $pdo;
-    $stmt = $pdo->prepare('UPDATE Joueur_Succes SET Claimed = 1 WHERE ID_Joueur = :id_user AND ID_Succes = :id_succes');
-    $stmt->execute([':id_user' => $id_user, ':id_succes' => $id_succes]);
+    // Marquer comme réclamé
+    $stmt = $pdo->prepare(
+        'UPDATE Joueur_Succes
+         SET Claimed = 1
+         WHERE ID_Joueur = :id_user AND ID_Succes = :id_succes'
+    );
+    $stmt->execute([
+        ':id_user' => $userid,
+        ':id_succes' => $id_succes
+    ]);
+
+    // Récupérer le succès
+    $stmt = $pdo->prepare(
+        "SELECT Recompense FROM Succes WHERE ID_Succes = :id_succes"
+    );
+    $stmt->execute([':id_succes' => $id_succes]);
+    $effect = $stmt->fetchColumn();
+
+    // Sécurité
+    if ($effect === false) {
+        return false;
+    }
+
+    [$effectCat, $effectVal] = explode(":", $effect, 2);
+    switch ($effectCat) {
+        case "c": // shop coins
+            addShopCoins($userid, (int)$effectVal);
+            break;
+        case "skin":
+            unlockSkin($userid, $effectVal);
+            break;
+        case "message":
+            $_SESSION['achievement_message'] = $effectVal;
+            break;
+    }
+
+    return true;
+}
+
+
+function addShopCoins($userid, $number)
+{
+    global $pdo;
+    $stmt = $pdo->prepare("SELECT Pieces_shop FROM Joueur WHERE ID_Joueur = :id_user");
+    $stmt->execute([":id_user" => $userid]);
+    $coins = (int) $stmt->fetchColumn();
+    $coins += $number;
+    if ($coins < 0) $coins = 0;
+    $stmt = $pdo->prepare("UPDATE Joueur SET Pieces_shop = :coins WHERE ID_Joueur = :id_user");
+    $stmt->execute([":coins" => $coins, ":id_user" => $userid]);
+}
+
+function unlockSkin($userid, $nom_cosmetique)
+{
+    global $pdo;
+
+    $stmt = $pdo->prepare(
+        "SELECT ID_Cosmetique FROM Cosmetique WHERE Nom_cosmetique = :nom"
+    );
+    $stmt->execute([":nom" => $nom_cosmetique]);
+
+    $id_cosmetique = $stmt->fetchColumn();
+
+    //si pas trouvé → on sort
+    if ($id_cosmetique === false) {
+        return false;
+    }
+
+    $stmt = $pdo->prepare(
+        "INSERT INTO Joueur_cosmetique (ID_Joueur, ID_Cosmetique)
+         VALUES (:userid, :id_cosmetique)"
+    );
+    $stmt->execute([
+        ":userid" => $userid,
+        ":id_cosmetique" => $id_cosmetique
+    ]);
+
+    return true;
 }
 
 
@@ -220,15 +294,15 @@ function handlePostForm(string $formType, array $expectedFields)
         $res = handleLogin($data['mail'], $data['password']);
         if ($res['success'] === false)
             return ['errors' => [$res['error']], 'result' => null];
-        
+
         return ['errors' => [], 'result' => $res];
     }
 
     if ($formType === 'register') {
         $res = handleSignIn($data['pseudo'], $data['mail'], $data['password']);
-        if ($res['success'] === false)    
+        if ($res['success'] === false)
             return ['errors' => [$res['error']], 'result' => null];
-        
+
         return ['errors' => [], 'result' => $res];
     }
 

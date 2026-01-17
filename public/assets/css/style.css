@@ -183,7 +183,7 @@ ul#compteurs li{
 }
 
 .modal-content {
-    background: #fff;
+    background: #aae5a4;
     margin: 15% auto;
     margin-top: 3em;
     padding: 20px;
@@ -316,10 +316,16 @@ ul#compteurs li{
 
 .profilMain{
     background-color: #DBFFD8;
+    border-radius: 12px;
+    padding: inherit;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
 .profilStats{
     background-color: #AAE5A4;
+    padding: 12px;
 }
 
 .profilStats .stats {
@@ -327,15 +333,16 @@ ul#compteurs li{
     grid-template-columns: 1fr 3fr;
     align-items: center;
     justify-items: start;
+    height: 100%;
 }
 
 .profilStats .stats img {
     min-width: 5vw;
-    width: 75%;
+    width: 50%;
     height: auto;
 }
 
-#profilInformation button{
+#profilButton button{
     background-color: #AAE5A4;
     border: none;
     border-radius: 12px;
@@ -345,14 +352,37 @@ ul#compteurs li{
     margin: .5vh 0;
 }
 
-#profilInformation button#logoutBtn{
+#profilIconText {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-evenly;
+}
+
+#profilButton button#logoutBtn{
     background-color: #FF0000;
 }
 
-#profilInformationTags > span {
-    background-color: #AAE5A4;
-    border-radius: 12px;
-    padding: 0 1vw;
+#profilInformation {
+    font-size: x-small;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    margin-top: 30px;
+}
+
+#profilInformation1 {
+    display: flex;
+    flex-direction: column;
+    align-items: baseline;
+}
+
+#profilInformationTags{
+    font-size: small;
+    display: flex;
+    flex-direction: column;
+    align-items: baseline;
+    padding: inherit;
 }
 
 #upgradesModal, #prestigeModal, #mefianceModal {
@@ -452,11 +482,6 @@ ul#compteurs li{
     /* max-height: 56vh; */
     margin-bottom: 17vh;
 }
-
-.leaderboard {
-    max-height: 50vh;
-}
-
 
 /* Scrollbar pour Chrome, Edge, Safari */
 .scrollableClass::-webkit-scrollbar {
@@ -1387,4 +1412,505 @@ ul#compteurs li{
         font-size: 2.5vh;
         padding: 0.8vh 1.5vw;
     }
+}
+
+/* ############# Achievements Modal - Style Vert ############## */
+
+#achievementsModal .modal-content {
+    background-color: #aae5a4; /* Fond vert comme l'image 2 */
+    padding: 0px;
+    border-radius: 15px;
+}
+
+/* Header des achievements - Style vert */
+.achievementsHeader {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    background-color: #8fd689; /* Vert plus foncé pour le header */
+    display: flex;
+    flex-direction: row;
+    align-content: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 0 2em;
+    height: 14vh;
+}
+
+.achievementsHeader #achievementsIconText {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    font-size: 7vh;
+    color: #000;
+    gap: 1vw;
+}
+
+.achievementsHeader img {
+    height: 8vh;
+    margin: 0;
+}
+
+/* Bouton fermer */
+.achievementsHeader .close {
+    font-size: 8vh;
+    line-height: 8vh;
+    height: 8vh;
+    color: #000;
+    transition: transform 0.2s;
+}
+
+.achievementsHeader .close:hover {
+    transform: scale(1.1);
+}
+
+/* Corps des achievements */
+.achievementsBody {
+    background-color: #aae5a4;
+    padding: 1.5em;
+    max-height: calc(83vh - 14vh - 40px);
+    overflow-y: auto;
+}
+
+/* Items d'achievements */
+.achievementItem {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5vh 1vw;
+    background-color: rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    margin-bottom: 1vh;
+    transition: all 0.3s;
+}
+
+.achievementItem:hover {
+    background-color: rgba(255, 255, 255, 0.5);
+    transform: translateX(5px);
+    cursor: pointer;
+}
+
+.achievementItem img {
+    width: 8vh;
+    height: 8vh;
+    border-radius: 50%;
+    margin-right: 1vw;
+    flex-shrink: 0;
+}
+
+.achievementTitle {
+    font-size: 3vh;
+    font-weight: bold;
+    color: #000;
+    margin: 0;
+    flex-grow: 1;
+    text-align: left;
+}
+
+.achievementDesc {
+    font-size: 2vh;
+    color: #333;
+    margin: 0;
+    flex-grow: 2;
+    text-align: left;
+    padding: 0 1vw;
+}
+
+/* Bouton réclamer - Visible et cliquable */
+.unclaimed-achievement-btn,
+button.unclaimed-achievement-btn {
+    background-color: rgba(255, 255, 255, 0.8);
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    padding: 1vh 2vw;
+    font-size: 2.5vh;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: #000;
+    flex-shrink: 0;
+    min-width: 120px;
+    text-align: center;
+}
+
+.unclaimed-achievement-btn:hover,
+button.unclaimed-achievement-btn:hover {
+    background-color: #fff;
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Succès avec des couleurs différentes selon leur état */
+.achievementItem.unclaimed {
+    background-color: rgba(255, 100, 100, 0.3); /* Rouge pour non réclamés */
+}
+
+.achievementItem.claimed {
+    background-color: rgba(100, 150, 255, 0.3); /* Bleu pour obtenus */
+}
+
+.achievementItem.locked {
+    background-color: rgba(200, 200, 200, 0.3); /* Gris pour non obtenus */
+    opacity: 0.7;
+}
+
+/* Scrollbar personnalisée pour achievements */
+.achievementsBody::-webkit-scrollbar {
+    width: 12px;
+}
+
+.achievementsBody::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 6px;
+}
+
+.achievementsBody::-webkit-scrollbar-thumb {
+    background-color: #6b6b6b;
+    border-radius: 6px;
+    border: 3px solid rgba(0, 0, 0, 0.1);
+}
+
+.achievementsBody::-webkit-scrollbar-thumb:hover {
+    background-color: #8fd689;
+}
+
+/* Pour Firefox */
+.achievementsBody {
+    scrollbar-width: thin;
+    scrollbar-color: #6b6b6b rgba(0, 0, 0, 0.1);
+}
+
+.success-notification {
+    position: fixed;
+    top: 2%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    
+    background: linear-gradient(135deg, #aae5a4 0%, #764ba2 100%);
+    color: white;
+    padding: 20px 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    
+    animation: slideDown 0.5s ease-out, fadeOut 0.5s ease-in 2.5s forwards;
+    
+    text-align: center;
+    min-width: 300px;
+    max-width: 90vw;
+    pointer-events: none;
+}
+
+/* Animation pour l'ouverture */
+@keyframes achievementsSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#achievementsModal.show .modal-content {
+    animation: achievementsSlideIn 0.3s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .achievementItem {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1vh;
+    }
+    
+    .achievementTitle {
+        font-size: 2.5vh;
+    }
+    
+    .achievementDesc {
+        font-size: 1.8vh;
+    }
+    
+    .unclaimed-achievement-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+#rankingModal .modal-content {
+    padding: 25px;
+    border-radius: 20px;
+    height: 83vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#rankingModal .rankingHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+#rankingModal #rankingIconText {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+#rankingModal #rankingIconText img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: white;
+    padding: 5px;
+}
+
+#rankingModal #rankingIconText p {
+    font-size: 28px;
+    font-weight: bold;
+    color: #2d2d2d;
+}
+
+#rankingModal .rankingHeader .close {
+    font-size: 40px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #2d2d2d;
+    line-height: 1;
+    transition: transform 0.2s;
+}
+
+#rankingModal .rankingHeader .close:hover {
+    transform: scale(1.1);
+}
+
+#rankingModal .playerRank {
+    background-color: rgba(255, 255, 255, 0.5);
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#rankingModal .playerRank p {
+    font-size: 16px;
+    font-weight: bold;
+    color: #2d2d2d;
+}
+
+#rankingModal .peluches-icon {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+}
+
+#rankingModal .leaderboard {
+    background-color: rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    padding: 10px;
+    overflow-y: auto;
+    flex: 1;
+    max-height: 100%;
+}
+
+#rankingModal .leaderboard-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px;
+    background-color: rgba(255, 255, 255, 0.6);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+#rankingModal .leaderboard-item:hover {
+    transform: translateX(5px);
+    background-color: rgba(255, 255, 255, 0.8);
+}
+
+#rankingModal .rank-number {
+    background-color: #2d2d2d;
+    color: white;
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+#rankingModal .leaderboard-item:nth-child(1) .rank-number {
+    background-color: #FFD700;
+    color: #2d2d2d;
+}
+
+#rankingModal .leaderboard-item:nth-child(2) .rank-number {
+    background-color: #FFA500;
+    color: white;
+}
+
+#rankingModal .leaderboard-item:nth-child(3) .rank-number {
+    background-color: #CD853F;
+    color: white;
+}
+
+#rankingModal .leaderboard-item:nth-child(4) .rank-number {
+    background-color: #8B008B;
+    color: white;
+}
+
+#rankingModal .leaderboard-item:nth-child(5) .rank-number {
+    background-color: #00BFFF;
+    color: white;
+}
+
+#rankingModal .leaderboard-item:nth-child(6) .rank-number {
+    background-color: #FF1493;
+    color: white;
+}
+
+#rankingModal .player-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+#rankingModal .player-info {
+    flex-grow: 1;
+}
+
+#rankingModal .player-name {
+    font-size: 16px;
+    font-weight: bold;
+    color: #2d2d2d;
+    margin-bottom: 3px;
+}
+
+#rankingModal .player-score {
+    font-size: 14px;
+    color: #555;
+}
+
+#rankingModal .expand-btn {
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.5);
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 10px;
+    cursor: pointer;
+    font-size: 20px;
+    transition: background-color 0.2s;
+}
+
+#rankingModal .expand-btn:hover {
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+#rankingModal .rankingFilters {
+    background-color: rgba(255, 255, 255, 0.4);
+    padding: 15px;
+    border-radius: 12px;
+    grid-area: 2 / 2 / 3 / 3;
+    overflow-y: auto;
+}
+
+#rankingModal .rankingFilters p {
+    font-size: 14px;
+    font-weight: bold;
+    color: #2d2d2d;
+    margin-bottom: 10px;
+}
+
+#rankingModal #ranking-search-bar {
+    width: 100%;
+    padding: 10px 15px;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 15px;
+    background-color: white;
+}
+
+#rankingModal #ranking-search-bar::placeholder {
+    color: #999;
+}
+
+#rankingModal #all-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+#rankingModal #all-tags button {
+    background-color: rgba(255, 255, 255, 0.8);
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #2d2d2d;
+}
+
+#rankingModal #all-tags button:hover {
+    background-color: white;
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+#rankingModal .leaderboard::-webkit-scrollbar {
+    width: 8px;
+}
+
+#rankingModal .leaderboard::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+}
+
+#rankingModal .leaderboard::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+}
+
+#rankingModal .leaderboard::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+/* Layout grid pour ranking modal */
+#rankingModal .ranking-modal {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 0;
+    height: 83vh;
+    overflow: hidden;
+}
+
+#rankingModal .ranking-modal .rankingHeader {
+    grid-area: 1 / 1 / 2 / 3;
+}
+
+#rankingModal .ranking-modal .rankingPanel {
+    grid-area: 2 / 1 / 3 / 2;
+    padding-right: 15px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+#rankingModal .ranking-modal .rankingFilters {
+    grid-area: 2 / 2 / 3 / 3;
 }
