@@ -124,11 +124,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const ressources = getRessources();
     ressources.nbPeluches = value;
     saveRessources(ressources);
-    onNbPeluchesChange(value);
+    document.getElementById("cptPeluches").textContent = "nb peluches : " + value;
   }
 
-  function onNbPeluchesChange(value) {
-    document.getElementById("cptPeluches").textContent = "nb peluches : " + value;
+  function upgradeLvlToLocalStorage($id){
+    const upgrades = JSON.parse(localStorage.getItem("upgrades"));
+    console.log(upgrades[0]);
   }
 
   function ajouterDialogue(texte) {
@@ -376,6 +377,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
               // Sauvegardes
               setNbPeluches(nbPeluches);
+              upgradeLvlToLocalStorage(id);
               lvlTxt.textContent = lvl;
 
               // Recalcul des prix selon le multiplicateur actuel

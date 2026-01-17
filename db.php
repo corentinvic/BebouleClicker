@@ -2,7 +2,7 @@
 // Connexion à la base de données
 try {
     $pdo = new PDO(
-        "mysql:host=127.0.0.1;dbname=sae;charset=utf8mb4",
+        "mysql:host=127.0.0.1;dbname=beboule_clicker_v12;charset=utf8mb4",
         "test",
         "test"
     );

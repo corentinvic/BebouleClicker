@@ -1,4 +1,8 @@
 USE beboule_clicker_v12;
+CREATE USER 'test'@'127.0.0.1' IDENTIFIED BY 'test';
+GRANT ALL PRIVILEGES ON sae.* TO 'test'@'127.0.0.1';
+FLUSH PRIVILEGES;
+
 DROP TABLE IF EXISTS Joueur_Amelioration;
 DROP TABLE IF EXISTS Joueur_Ressource;
 DROP TABLE IF EXISTS Joueur_Cosmetique;
