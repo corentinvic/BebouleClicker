@@ -364,7 +364,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             head.dataset.clicked = '1';
             headsClicked++;
-            head.remove;
+            head.remove();
         })
 
         // Retire automatiquement la tête
@@ -551,7 +551,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* ---- Gestion aléatoire des évènements ---- */
-    const EvenementAléatoire = [
+    const evenementsAleatoire = [
         {
             id: "event1",
             estDebloque: () => eventUnlocked,
@@ -572,7 +572,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     ];
 
-    function LancerEvenementAléatoire() {
+    function LancerEvenementAleatoire() {
 
         const delaiMinimum = 120000;
         const delaiMaximum = 300000;
@@ -591,12 +591,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                 }
             }
-            LancerEvenementAléatoire();
+            LancerEvenementAleatoire();
 
         }, delai);
     }
 
-    LancerEvenementAléatoire();
+    LancerEvenementAleatoire();
 
     //############# Clic sur beboule ############
     const clickableBeboule = document.getElementById("clickableBeboule");
