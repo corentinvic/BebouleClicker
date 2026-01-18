@@ -420,6 +420,11 @@ ul#compteurs li{
     align-items: center;
 }
 
+.upgradeItem > img {
+    height: 104px;
+    width: 104px;
+}
+
 .upgradeDesc {
     font-size: 0.5rem;
 }

@@ -49,14 +49,26 @@ class WS implements MessageComponentInterface
             case 'click':
                 if ($user_id !== null) {
                     if (isset($data['newValue'])) {
-                        $this->updatePeluches($user_id, $data['newValue']);
+                        $this->updateRessource($user_id, 1, $data['newValue']);
                     }
                 }
                 break;
 
             case 'update_peluches':
                 if ($user_id !== null && isset($data['value'])) {
-                    $this->updatePeluches($user_id, $data['value']);
+                    $this->updateRessource($user_id, 1, $data['value']);
+                }
+                break;
+
+            case 'update_prestige':
+                if ($user_id !== null && isset($data['value'])) {
+                    $this->updateRessource($user_id, 2, $data['value']);
+                }
+                break;
+
+            case 'update_mefiance':
+                if ($user_id !== null && isset($data['value'])) {
+                    $this->updateRessource($user_id, 3, $data['value']);
                 }
                 break;
 
@@ -71,7 +83,7 @@ class WS implements MessageComponentInterface
         }
     }
 
-    private function updatePeluches(int $user_id, $newValue): void
+    private function updateRessource(int $user_id, int $ressource_id, $newValue): void
     {
         try {
             global $pdo;
@@ -79,13 +91,13 @@ class WS implements MessageComponentInterface
             $stmt = $pdo->prepare("
                 UPDATE Joueur_Ressource 
                 SET Quantite = ? 
-                WHERE ID_Joueur = ? AND ID_Ressource = 1
+                WHERE ID_Joueur = ? AND ID_Ressource = ?
             ");
-            $stmt->execute([$newValue, $user_id]);
+            $stmt->execute([$newValue, $user_id, $ressource_id]);
 
-            echo "✅ Peluches mises à jour pour user $user_id : $newValue\n";
+            echo "✅ Ressource $ressource_id mises à jour pour user $user_id : $newValue\n";
         } catch (PDOException $e) {
-            echo "❌ Erreur update peluches : {$e->getMessage()}\n";
+            echo "❌ Erreur update ressource $ressource_id : {$e->getMessage()}\n";
         }
     }
 

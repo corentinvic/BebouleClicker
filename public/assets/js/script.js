@@ -183,6 +183,61 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  function setNbPrestiges(value) {
+    const ressources = getRessources();
+    ressources.prestige = value;
+    saveRessources(ressources);
+
+    // Mettre à jour counter
+    counter = value;
+
+    document.getElementById("cptNivPrestige").textContent = "niveau prestige : " + value;
+
+    // ✅ Activer le flag pour ignorer la prochaine synchro
+    ignoreNextSync = true;
+
+    // Désactiver après 1 seconde
+    setTimeout(() => {
+      ignoreNextSync = false;
+    }, 1000);
+
+    // Si WebSocket est connecté, envoyer au serveur
+    if (window.ws && window.ws.readyState === WebSocket.OPEN) {
+      window.ws.send(JSON.stringify({
+        action: "update_prestige",
+        value: value
+      }));
+    }
+  }
+
+  function setNbMefiances(value) {
+    const ressources = getRessources();
+    ressources.mefiance = value;
+    saveRessources(ressources);
+
+    // Mettre à jour counter
+    counter = value;
+
+    document.getElementById("cptNivMefiance").textContent = "niveau méfiance : " + value;
+
+    // ✅ Activer le flag pour ignorer la prochaine synchro
+    ignoreNextSync = true;
+
+    // Désactiver après 1 seconde
+    setTimeout(() => {
+      ignoreNextSync = false;
+    }, 1000);
+
+    // Si WebSocket est connecté, envoyer au serveur
+    if (window.ws && window.ws.readyState === WebSocket.OPEN) {
+      window.ws.send(JSON.stringify({
+        action: "update_mefiance",
+        value: value
+      }));
+    }
+  }
+
+
   // Fonction pour sauvegarder le niveau d'une amélioration
   function upgradeLvlToLocalStorage(id, newLevel) {
     const upgrades = JSON.parse(localStorage.getItem("upgrades")) || [];
