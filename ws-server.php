@@ -10,30 +10,26 @@ use Ratchet\Server\IoServer;
 use Ratchet\Http\HttpServer;
 use Ratchet\WebSocket\WsServer;
 
-class WS implements MessageComponentInterface {
+class WS implements MessageComponentInterface
+{
 
     private \SplObjectStorage $clients;
     private array $users = [];
 
-    public function __construct() {
+    public function __construct()
+    {
         $this->clients = new \SplObjectStorage();
         echo "Serveur WebSocket prêt...\n";
     }
 
-    /* =========================
-       CONNEXION
-    ========================= */
-
-    public function onOpen(ConnectionInterface $conn) {
+    public function onOpen(ConnectionInterface $conn)
+    {
         $this->clients->attach($conn);
         echo "Nouvelle connexion\n";
     }
 
-    /* =========================
-       RÉCEPTION MESSAGES
-    ========================= */
-
-    public function onMessage(ConnectionInterface $from, $msg) {
+    public function onMessage(ConnectionInterface $from, $msg)
+    {
         $data = json_decode($msg, true);
         if (!$data || !isset($data['action'])) return;
 
@@ -52,7 +48,15 @@ class WS implements MessageComponentInterface {
 
             case 'click':
                 if ($user_id !== null) {
-                    $this->handleClick($user_id);
+                    if (isset($data['newValue'])) {
+                        $this->updatePeluches($user_id, $data['newValue']);
+                    }
+                }
+                break;
+
+            case 'update_peluches':
+                if ($user_id !== null && isset($data['value'])) {
+                    $this->updatePeluches($user_id, $data['value']);
                 }
                 break;
 
@@ -67,75 +71,81 @@ class WS implements MessageComponentInterface {
         }
     }
 
-    /* =========================
-       MÉTIER
-    ========================= */
+    // ✅ FONCTION CORRIGÉE pour ta BDD
+    private function updatePeluches(int $user_id, $newValue): void
+    {
+        try {
+            global $pdo;
 
-    private function handleClick(int $user_id): void {
-        // Incrément métier
-        $newValue = incrementResource(
-            $user_id,
-            'Peluche',
-            calculateClickBonus($user_id, 1)
-        );
+            // ✅ Utiliser Joueur_Ressource avec ID_Ressource = 1 (Peluche)
+            $stmt = $pdo->prepare("
+                UPDATE Joueur_Ressource 
+                SET Quantite = ? 
+                WHERE ID_Joueur = ? AND ID_Ressource = 1
+            ");
+            $stmt->execute([$newValue, $user_id]);
 
-        // Diffusion métier avec mapping clé front
-        $this->broadcastResource($user_id, 'Peluche', $newValue);
-
-        echo "Clic traité pour $user_id : nbPeluches = $newValue\n";
+            echo "✅ Peluches mises à jour pour user $user_id : $newValue\n";
+        } catch (PDOException $e) {
+            echo "❌ Erreur update peluches : {$e->getMessage()}\n";
+        }
     }
 
-    private function sendAllResources(int $user_id): void {
+    // ✅ FONCTION CORRIGÉE pour ta BDD
+    private function sendAllResources(int $user_id): void
+    {
         if (!isset($this->users[$user_id])) return;
 
-        $resources = getAllResources($user_id);
+        try {
+            global $pdo;
 
-        // Mapping serveur -> front
-        $mappedResources = [];
-        foreach ($resources as $key => $val) {
-            $mappedResources[$this->mapKeyToFront($key)] = $val;
-        }
+            // ✅ Récupérer les ressources depuis Joueur_Ressource
+            $stmt = $pdo->prepare("
+                SELECT r.Nom_ressource, jr.Quantite
+                FROM Joueur_Ressource jr
+                JOIN Ressource r ON jr.ID_Ressource = r.ID_Ressource
+                WHERE jr.ID_Joueur = ?
+            ");
+            $stmt->execute([$user_id]);
+            $resources = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
 
-        $payload = json_encode([
-            'type' => 'sync_all',
-            'resources' => $mappedResources
-        ]);
+            // Mapping serveur -> front
+            $mappedResources = [];
+            foreach ($resources as $key => $val) {
+                $mappedResources[$this->mapKeyToFront($key)] = (int)$val;
+            }
 
-        foreach ($this->users[$user_id] as $conn) {
-            $conn->send($payload);
-        }
+            $payload = json_encode([
+                'type' => 'sync_all',
+                'resources' => $mappedResources
+            ]);
 
-        echo "Sync complète envoyée à $user_id\n";
-    }
+            foreach ($this->users[$user_id] as $conn) {
+                $conn->send($payload);
+            }
 
-    private function broadcastResource(int $user_id, string $key, mixed $value): void {
-        if (!isset($this->users[$user_id])) return;
-
-        $mappedKey = $this->mapKeyToFront($key);
-
-        foreach ($this->users[$user_id] as $conn) {
-            $conn->send(json_encode([
-                'type'  => 'update_resource',
-                'key'   => $mappedKey,
-                'value' => $value
-            ]));
-        }
-    }
-
-    private function mapKeyToFront(string $key): string {
-        switch($key) {
-            case 'Peluche': return 'nbPeluches';
-            case 'Prestige': return 'prestige';
-            case 'Méfiance': return 'mefiance';
-            default: return $key;
+            echo "Sync complète envoyée à $user_id : " . json_encode($mappedResources) . "\n";
+        } catch (PDOException $e) {
+            echo "❌ Erreur sendAllResources : {$e->getMessage()}\n";
         }
     }
 
-    /* =========================
-       FERMETURE / ERREURS
-    ========================= */
+    private function mapKeyToFront(string $key): string
+    {
+        switch ($key) {
+            case 'Peluche':
+                return 'nbPeluches';
+            case 'Prestige':
+                return 'prestige';
+            case 'Méfiance':
+                return 'mefiance';
+            default:
+                return $key;
+        }
+    }
 
-    public function onClose(ConnectionInterface $conn) {
+    public function onClose(ConnectionInterface $conn)
+    {
         $this->clients->detach($conn);
 
         if (isset($conn->user_id, $this->users[$conn->user_id])) {
@@ -152,15 +162,12 @@ class WS implements MessageComponentInterface {
         echo "Connexion fermée\n";
     }
 
-    public function onError(ConnectionInterface $conn, \Exception $e) {
+    public function onError(ConnectionInterface $conn, \Exception $e)
+    {
         echo "Erreur WS : {$e->getMessage()}\n";
         $conn->close();
     }
 }
-
-/* =========================
-   LANCEMENT SERVEUR
-========================= */
 
 $server = IoServer::factory(
     new HttpServer(new WsServer(new WS())),
