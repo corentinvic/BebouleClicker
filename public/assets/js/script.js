@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
 
   let dialogueEnCours = false;
 
@@ -14,6 +14,32 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.setItem("ressources", JSON.stringify(ressources));
     return ressources;
   }
+
+  // ✅ CHARGER LES UPGRADES DEPUIS LA BDD AU DÉMARRAGE
+  async function loadUpgrades() {
+    try {
+      const response = await fetch('get-upgrades.php');
+
+      if (!response.ok) {
+        console.error('❌ Erreur chargement upgrades');
+        return;
+      }
+
+      const upgrades = await response.json();
+      localStorage.setItem('upgrades', JSON.stringify(upgrades));
+
+      console.log('✅ Upgrades chargés depuis BDD:', upgrades.length);
+      upgrades.forEach(u => {
+        console.log(`  - ${u.nom_amelioration}: niveau ${u.Niveau}`);
+      });
+
+    } catch (error) {
+      console.error('❌ Erreur fetch upgrades:', error);
+    }
+  }
+
+  // ✅ CHARGER AVANT TOUT LE RESTE
+  await loadUpgrades();
 
   const ressources = initRessources();
   let counter = ressources.nbPeluches;
@@ -166,6 +192,25 @@ document.addEventListener("DOMContentLoaded", () => {
       upgrade.Niveau = newLevel;
       localStorage.setItem("upgrades", JSON.stringify(upgrades));
       console.log(`✅ Amélioration ${id} → niveau ${newLevel}`);
+
+      //sauvegarder dans la BD
+      fetch('save-upgrade.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          upgrade_id: id,
+          new_level: newLevel
+        })
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            console.log(`💾 Niveau ${newLevel} sauvegardé en BDD pour upgrade ${id}`);
+          }
+        })
+        .catch(err => {
+          console.error('❌ Erreur save BDD:', err)});
+
     } else {
       console.error(`❌ Amélioration ${id} introuvable`);
     }
@@ -439,9 +484,8 @@ document.addEventListener("DOMContentLoaded", () => {
               const newLevel = currentLevel + quantity;
               const newPeluches = nbPeluches - totalCost;
 
-              // Mise à jour localStorage
-              upgrade.Niveau = newLevel;
-              localStorage.setItem("upgrades", JSON.stringify(upgrades));
+              // ✅ UTILISER upgradeLvlToLocalStorage au lieu de faire manuellement
+              upgradeLvlToLocalStorage(id, newLevel);
 
               // Mise à jour des peluches
               setNbPeluches(newPeluches);
@@ -719,6 +763,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const ressources = getRessources(); // lecture directe du LS
       const newPeluches = (ressources.nbPeluches || 0) + clickMultiplier;
       setNbPeluches(newPeluches);
+      clickableBeboule.blur();
     });
 
     document.addEventListener("keydown", (e) => {

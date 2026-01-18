@@ -71,13 +71,11 @@ class WS implements MessageComponentInterface
         }
     }
 
-    // ✅ FONCTION CORRIGÉE pour ta BDD
     private function updatePeluches(int $user_id, $newValue): void
     {
         try {
             global $pdo;
 
-            // ✅ Utiliser Joueur_Ressource avec ID_Ressource = 1 (Peluche)
             $stmt = $pdo->prepare("
                 UPDATE Joueur_Ressource 
                 SET Quantite = ? 
@@ -91,7 +89,6 @@ class WS implements MessageComponentInterface
         }
     }
 
-    // ✅ FONCTION CORRIGÉE pour ta BDD
     private function sendAllResources(int $user_id): void
     {
         if (!isset($this->users[$user_id])) return;
@@ -99,7 +96,6 @@ class WS implements MessageComponentInterface
         try {
             global $pdo;
 
-            // ✅ Récupérer les ressources depuis Joueur_Ressource
             $stmt = $pdo->prepare("
                 SELECT r.Nom_ressource, jr.Quantite
                 FROM Joueur_Ressource jr
