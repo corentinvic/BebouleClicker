@@ -1029,3 +1029,28 @@ ul#compteurs li{
     from { transform: translateX(0); }
     to { transform: translateX(-6px); }
 }
+
+#Evenement3Container{
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: grid;
+    grid-template-columns: repeat(2, 220px);
+    grid-gap: 40px;
+    justify-content: center;
+    align-content: center;
+    z-index: 9999;
+}
+
+.choix{
+    width: 220px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-drag: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.choix:hover{
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(255,255,255,0.4);
+}
