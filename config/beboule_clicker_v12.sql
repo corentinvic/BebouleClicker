@@ -157,17 +157,17 @@ INSERT INTO Ressource (Nom_ressource, Description) VALUES
 
 -- ################# AMELIORATIONS #################
 INSERT INTO Amelioration (nom_amelioration, Description, Type, Valeur_effet, Cout_base, Cout_mult) VALUES
-('La clé', '@Seigneur Des Infos where clé ? (Augmente le nombre de peluches par clic)', 'normal', 1, 10, 2),
-('Luka Maret', 'Juste trop beau (Augmente la production de l usine à peluches)', 'normal', 5, 100, 2),
-('Le gouffre', 'Un simple jeu de societé. (Diminue les pertes de méfiance)', 'normal', 1, 50, 2),
-('Les extés au WEI', 'Le quiproquo qui a failli ruiner le WEI... (Augmente les peluches par clic)', 'prestige', 1, 10, 2),
-('Anthony CDF', 'Moi quand j attend les paiements (Augmente le gain de prestige)', 'prestige', 5, 100, 2),
-('Bertrand ITT', 'Diminue les pertes de méfiance', 'prestige', 1, 50, 2),
-('Paul Pattern', 'Diminue les pertes de méfiance', 'prestige', 1, 50, 2),
-('PPP', 'VPC :( (Augmente les peluches par clic)', 'mefiance', 1, 10, 2),
-('NNN', 'Let it rest. (Augmente le gain de mefiance)', 'mefiance', 5, 100, 2),
-('DDD', 'Destroy it. (Diminue les pertes de méfiance)', 'mefiance', 1, 50, 2),
-('Grande méfiance', 'Grande méfiance tu avaleras. (Diminue les pertes de méfiance)', 'mefiance', 1, 50, 2);
+('La clé', '@Seigneur Des Infos where clé ? (Augmente le nombre de peluches par clic) //appc', 'normal', 1, 10, 2),
+('Luka Maret', 'Juste trop beau (Augmente la production de l usine à peluches) //auap', 'normal', 5, 100, 2),
+('Le gouffre', 'Un simple jeu de societé. (Diminue les pertes de méfiance) //dpdm', 'normal', 1, 50, 2),
+('Les extés au WEI', 'Le quiproquo qui a failli ruiner le WEI... (Augmente les peluches par clic) //appc', 'prestige', 1, 10, 2),
+('Anthony CDF', 'Moi quand j attend les paiements (Augmente le gain de prestige) //agdp', 'prestige', 5, 100, 2),
+('Bertrand ITT', 'Diminue les pertes de méfiance //dpdm', 'prestige', 1, 50, 2),
+('Paul Pattern', 'Diminue les pertes de méfiance //dpdm', 'prestige', 1, 50, 2),
+('PPP', 'VPC :( (Augmente les peluches par clic) //appc', 'mefiance', 1, 10, 2),
+('NNN', 'Let it rest. (Augmente le gain de mefiance) //agdm', 'mefiance', 5, 100, 2),
+('DDD', 'Destroy it. (Diminue les pertes de méfiance) //dpdm', 'mefiance', 1, 50, 2),
+('Grande méfiance', 'Grande méfiance tu avaleras. (Diminue les pertes de méfiance) //dpdm', 'mefiance', 1, 50, 2);
 
 
 -- ################# COSMETIQUES #################

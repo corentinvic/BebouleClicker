@@ -51,6 +51,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   let headsClicked = 0;
 
   let clickMultiplier = localStorage.getItem("clickMult") || 1;
+  let prestigeMultiplier = localStorage.getItem("prestigeMult") || 1;
+  let mefianceMultiplier = localStorage.getItem("mefianceMult") || 1;
 
   const conteneurDialogues = document.getElementById("dialogContainer");
 
@@ -166,15 +168,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     document.getElementById("cptPeluches").textContent = "nb peluches : " + value;
 
-    // ✅ Activer le flag pour ignorer la prochaine synchro
+    //activer le flag pour ignorer la prochaine synchro
     ignoreNextSync = true;
 
-    // Désactiver après 1 seconde
+    //désactiver après 1 seconde
     setTimeout(() => {
       ignoreNextSync = false;
     }, 1000);
 
-    // Si WebSocket est connecté, envoyer au serveur
+    //si WebSocket est connecté, envoyer au serveur
     if (window.ws && window.ws.readyState === WebSocket.OPEN) {
       window.ws.send(JSON.stringify({
         action: "update_peluches",
@@ -193,15 +195,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     document.getElementById("cptNivPrestige").textContent = "niveau prestige : " + value;
 
-    // ✅ Activer le flag pour ignorer la prochaine synchro
+    //activer le flag pour ignorer la prochaine synchro
     ignoreNextSync = true;
 
-    // Désactiver après 1 seconde
+    //désactiver après 1 seconde
     setTimeout(() => {
       ignoreNextSync = false;
     }, 1000);
 
-    // Si WebSocket est connecté, envoyer au serveur
+    //si WebSocket est connecté, envoyer au serveur
     if (window.ws && window.ws.readyState === WebSocket.OPEN) {
       window.ws.send(JSON.stringify({
         action: "update_prestige",
@@ -220,15 +222,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     document.getElementById("cptNivMefiance").textContent = "niveau méfiance : " + value;
 
-    // ✅ Activer le flag pour ignorer la prochaine synchro
+    //activer le flag pour ignorer la prochaine synchro
     ignoreNextSync = true;
 
-    // Désactiver après 1 seconde
+    //désactiver après 1 seconde
     setTimeout(() => {
       ignoreNextSync = false;
     }, 1000);
 
-    // Si WebSocket est connecté, envoyer au serveur
+    //si WebSocket est connecté, envoyer au serveur
     if (window.ws && window.ws.readyState === WebSocket.OPEN) {
       window.ws.send(JSON.stringify({
         action: "update_mefiance",
@@ -264,7 +266,8 @@ document.addEventListener("DOMContentLoaded", async () => {
           }
         })
         .catch(err => {
-          console.error('❌ Erreur save BDD:', err)});
+          console.error('❌ Erreur save BDD:', err)
+        });
 
     } else {
       console.error(`❌ Amélioration ${id} introuvable`);
@@ -292,6 +295,40 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     });
   }
+
+  function applyUpgradeEffect(upgrade_id) {
+    const upgrades = JSON.parse(localStorage.getItem("upgrades")) || [];
+    const upgrade = upgrades.find(u => u.ID_Amelioration === upgrade_id);
+    if (!upgrade) return null;
+
+    const valeurEffet = parseInt(upgrade.Valeur_effet);
+    const effect = upgrade.Description.split("//").at(-1).trim();
+
+    switch (effect) {
+      case "appc":
+        clickMultiplier += valeurEffet;
+        break;
+      case "agdp":
+        prestigeMultiplier += valeurEffet;
+        break;
+      case "agdm":
+        mefianceMultiplier += valeurEffet;
+        break;
+      case "auap":
+        // todo
+        break;
+      case "dpdm":
+        // todo
+        break;
+      default:
+        console.warn("Effet inconnu :", effect);
+    }
+
+    console.log(effect, valeurEffet);
+    return upgrade;
+  }
+
+
 
   function ajouterDialogue(texte) {
     const bloc = document.createElement("div");
@@ -538,6 +575,8 @@ document.addEventListener("DOMContentLoaded", async () => {
               // Application de l'achat
               const newLevel = currentLevel + quantity;
               const newPeluches = nbPeluches - totalCost;
+
+              applyUpgradeEffect(id);
 
               // ✅ UTILISER upgradeLvlToLocalStorage au lieu de faire manuellement
               upgradeLvlToLocalStorage(id, newLevel);
