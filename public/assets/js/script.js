@@ -55,6 +55,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   let prestigeMultiplier = 1;
   let mefianceMultiplier = 1;
 
+  let factoryLevel = 0; // Niveau de l'usine
+  let factoryInterval = null;
+
   recomputeMultipliers();
 
 
@@ -254,6 +257,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     upgrades.forEach(u => {
       applyUpgradeEffect(u.ID_Amelioration, u.Niveau);
     });
+
+    // ✅ NOUVEAU : Mettre à jour l'usine après recalcul
+    updateFactory();
   }
 
 
@@ -317,24 +323,29 @@ document.addEventListener("DOMContentLoaded", async () => {
     const upgrades = JSON.parse(localStorage.getItem("upgrades")) || [];
     const upgrade = upgrades.find(u => u.ID_Amelioration === upgrade_id);
     if (!upgrade) return;
-  
+
     const lvl = niveau ?? upgrade.Niveau;
     const valeurTotale = upgrade.Valeur_effet * lvl;
     const effect = upgrade.Description.split("//").at(-1).trim();
-  
+
     switch (effect) {
-      case "appc":
+      case "appc": //Augmentation Peluches Par Clic
         clickMultiplier += valeurTotale;
         break;
-      case "agdp":
+      case "agdp": //Augmentation Gain De Prestige
         prestigeMultiplier += valeurTotale;
         break;
-      case "agdm":
+      case "agdm": //Augmentation Gain De Méfiances
         mefianceMultiplier += valeurTotale;
+        break;
+      case "auap": //Augmentation Usine A Peluches
+        // L'usine sera recalculée après recomputeMultipliers
+        break;
+      case "dpdm": //Diminution Perte De Méfiance
         break;
     }
   }
-  
+
   function getFinalClickMultiplier() {
     return clickMultiplier * tempClickBonus;
   }
@@ -935,6 +946,46 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     btn.dataset.upgradeInit = "1";
   }
+
+  function updateFactory() {
+    const upgrades = JSON.parse(localStorage.getItem("upgrades")) || [];
+
+    factoryLevel = 0;
+    upgrades.forEach(u => {
+      const effect = u.Description.split("//").at(-1).trim();
+      if (effect === "auap") {
+        factoryLevel += u.Valeur_effet * (u.Niveau || 0);
+      }
+    });
+
+    const factoryLevelEl = document.getElementById("factoryLevel");
+    if (factoryLevelEl) {
+      factoryLevelEl.textContent = factoryLevel;
+    }
+
+    if (factoryInterval) {
+      clearInterval(factoryInterval);
+      factoryInterval = null;
+    }
+
+    if (factoryLevel <= 0) return;
+
+    const productionParSeconde = Math.ceil(factoryLevel / 5);
+    console.log("Usine produit "+productionParSeconde+" peluches par seconde");
+
+    let lastUpdate = Date.now();
+
+    factoryInterval = setInterval(() => {
+      const now = Date.now();
+      const deltaSec = (now - lastUpdate) / 1000;
+      lastUpdate = now;
+
+      const ressources = getRessources();
+      const newPeluches = Math.floor((ressources.nbPeluches || 0) + productionParSeconde * deltaSec);
+      setNbPeluches(newPeluches);
+    }, 100);
+  }
+
 });
 
 // ############## Password show/hide #####################
