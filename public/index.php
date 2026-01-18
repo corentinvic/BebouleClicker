@@ -1,7 +1,5 @@
 <?php
 include "./includes/header.php";
-// include "./shopFunctions.php";
-require_once "./api.php";
 initLocalStorage();
 ?>
 
@@ -58,7 +56,7 @@ initLocalStorage();
 <script>
     const USER_ID = <?= json_encode($_SESSION['user_id']); ?>;
 </script>
-<script src="assets/js/script.js"></script>
+<!-- <script src="assets/js/script.js"></script> -->
 </body>
 
 </html>
