@@ -586,7 +586,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const evenementsDisponibles = evenementsAleatoires.filter(e => e.estDebloque());
                 if (evenementsDisponibles.length > 0) {
                     if (Math.random() <= 0.4) {
-                        const evenementChoisi =evenementsDisponibles[ Math.floor(Math.random() * evenementsDisponibles.length)];
+                        const evenementChoisi = evenementsDisponibles[Math.floor(Math.random() * evenementsDisponibles.length)];
                         evenementChoisi.lancer();
                     }
                 }
@@ -597,6 +597,53 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     LancerEvenementAleatoire();
+
+    // ######################## Cinématique intro ########################
+    const videoIntro = document.getElementById("videoIntro");
+    if (!videoIntro)
+        return;
+
+    const sceneIntro = document.getElementById("sceneIntro");
+    const cinematiqueIntro = document.getElementById("cinematiqueIntro");
+    const texteDialogueIntro = document.getElementById("texteDialogue");
+    const zoneClicIntro = document.getElementById("zoneClic");
+
+    const dialoguesIntro = [
+        "Ce dessin est étrange...",
+        "Je sens quelque chose de bizarre émaner cette chaise..."
+    ];
+
+    let indexDialogueIntro = 0;
+
+    videoIntro.addEventListener("ended", () => {
+        videoIntro.style.display = "none";
+        sceneIntro.style.display = "block";
+    });
+
+    zoneClicIntro.addEventListener("click", () => {
+        window.location.href = "index.php";
+    });
+
+    /* ---- Dialogue d'entrée de jeu ---- */
+    const dialogueContainer = document.getElementById("dialogContainer");
+    const premierChargement = dialogueContainer.dataset.premierChargement === "1";
+
+    if (premierChargement) {
+        const dialoguesIntroJeu = [
+        "Je revis !  c'est toi qui m'a réveillé?",
+        "Enchanté, je suis beboule, le dieu des peluches oublié de tous ",
+        "Tu m'as l'air d'être très fort en clique",
+        "Prépare-toi, je te fais l'honneur d'être la personne qui me sauvera",
+        "Clique! Créer des peluches à mon effigie afin que le monde se souvient de moi. Ainsi, je pourrais me venger de ceux qui m'ont fais du mal"
+        ];
+
+        dialoguesIntroJeu.forEach(texte => {
+            const bloc = document.createElement("div");
+            bloc.classList.add("dialog");
+            bloc.textContent = texte;
+            dialogueContainer.appendChild(bloc);
+        });
+    }
 
     //############# Clic sur beboule ############
     const clickableBeboule = document.getElementById("clickableBeboule");
@@ -734,3 +781,4 @@ try {
 } catch (error) {
 
 }
+

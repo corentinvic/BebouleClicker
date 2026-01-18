@@ -1,6 +1,8 @@
 <?php
 include "./includes/header.php";
 // include "./shopFunctions.php";
+$premierChargement = !empty($_SESSION['premierChargementJeu']);
+unset($_SESSION['premierChargementJeu']);
 ?>
 
 
@@ -10,7 +12,7 @@ include "./includes/header.php";
 
 
   <div class="middleground">
-    <div id="dialogContainer">
+    <div id="dialogContainer" data-premier-chargement="<?= $premierChargement ? '1' : '0' ?>">
       <div id="dialogList"></div>
     </div>
     <div id="upgradesBtns">
