@@ -41,6 +41,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // ✅ CHARGER AVANT TOUT LE RESTE
   await loadUpgrades();
 
+
   const ressources = initRessources();
   let counter = ressources.nbPeluches;
 
@@ -50,9 +51,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   let headsClicked = 0;
 
-  let clickMultiplier = localStorage.getItem("clickMult") || 1;
-  let prestigeMultiplier = localStorage.getItem("prestigeMult") || 1;
-  let mefianceMultiplier = localStorage.getItem("mefianceMult") || 1;
+  let clickMultiplier = 1;
+  let prestigeMultiplier = 1;
+  let mefianceMultiplier = 1;
+
+  recomputeMultipliers();
+
+
+  let tempClickBonus = 1;
 
   const conteneurDialogues = document.getElementById("dialogContainer");
 
@@ -239,6 +245,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  function recomputeMultipliers() {
+    clickMultiplier = 1;
+    prestigeMultiplier = 1;
+    mefianceMultiplier = 1;
+
+    const upgrades = JSON.parse(localStorage.getItem("upgrades")) || [];
+    upgrades.forEach(u => {
+      applyUpgradeEffect(u.ID_Amelioration, u.Niveau);
+    });
+  }
+
 
   // Fonction pour sauvegarder le niveau d'une amélioration
   function upgradeLvlToLocalStorage(id, newLevel) {
@@ -296,39 +313,31 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  function applyUpgradeEffect(upgrade_id) {
+  function applyUpgradeEffect(upgrade_id, niveau = null) {
     const upgrades = JSON.parse(localStorage.getItem("upgrades")) || [];
     const upgrade = upgrades.find(u => u.ID_Amelioration === upgrade_id);
-    if (!upgrade) return null;
-
-    const valeurEffet = parseInt(upgrade.Valeur_effet);
+    if (!upgrade) return;
+  
+    const lvl = niveau ?? upgrade.Niveau;
+    const valeurTotale = upgrade.Valeur_effet * lvl;
     const effect = upgrade.Description.split("//").at(-1).trim();
-
+  
     switch (effect) {
       case "appc":
-        clickMultiplier += valeurEffet;
+        clickMultiplier += valeurTotale;
         break;
       case "agdp":
-        prestigeMultiplier += valeurEffet;
+        prestigeMultiplier += valeurTotale;
         break;
       case "agdm":
-        mefianceMultiplier += valeurEffet;
+        mefianceMultiplier += valeurTotale;
         break;
-      case "auap":
-        // todo
-        break;
-      case "dpdm":
-        // todo
-        break;
-      default:
-        console.warn("Effet inconnu :", effect);
     }
-
-    console.log(effect, valeurEffet);
-    return upgrade;
   }
-
-
+  
+  function getFinalClickMultiplier() {
+    return clickMultiplier * tempClickBonus;
+  }
 
   function ajouterDialogue(texte) {
     const bloc = document.createElement("div");
@@ -576,10 +585,11 @@ document.addEventListener("DOMContentLoaded", async () => {
               const newLevel = currentLevel + quantity;
               const newPeluches = nbPeluches - totalCost;
 
-              applyUpgradeEffect(id);
+              //applyUpgradeEffect(id);
 
               // ✅ UTILISER upgradeLvlToLocalStorage au lieu de faire manuellement
               upgradeLvlToLocalStorage(id, newLevel);
+              recomputeMultipliers();
 
               // Mise à jour des peluches
               setNbPeluches(newPeluches);
@@ -855,7 +865,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     clickableBeboule.addEventListener("click", () => {
       const ressources = getRessources(); // lecture directe du LS
-      const newPeluches = (ressources.nbPeluches || 0) + clickMultiplier;
+      const newPeluches = (ressources.nbPeluches || 0) + getFinalClickMultiplier();
       setNbPeluches(newPeluches);
       clickableBeboule.blur();
     });
@@ -863,7 +873,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.addEventListener("keydown", (e) => {
       if ((e.key === " " && !spacePressed) || (e.key === "Enter" && !enterPressed)) {
         const ressources = getRessources();
-        const newPeluches = (ressources.nbPeluches || 0) + clickMultiplier;
+        const newPeluches = (ressources.nbPeluches || 0) + getFinalClickMultiplier();
         setNbPeluches(newPeluches);
 
         if (e.key === " ") spacePressed = true;
