@@ -1,4 +1,6 @@
 USE beboule_clicker_v12;
+DROP USER 'test'@'127.0.0.1';
+FLUSH PRIVILEGES;
 CREATE USER 'test'@'127.0.0.1' IDENTIFIED BY 'test';
 GRANT ALL PRIVILEGES ON sae.* TO 'test'@'127.0.0.1';
 FLUSH PRIVILEGES;

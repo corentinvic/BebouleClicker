@@ -25,6 +25,8 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "mefiance");
                 $iconPath = "assets/images/icons/upgrades/" . slugify($name) . ".png";
                 ?>
                 <div id="upgrade-<?= $id ?>" class="upgradeItem">
+                    
+                    <img src="<?= $iconPath ?>" alt="icon">
                     <p><?= $name ?></p>
                     <?php
                     $parts = preg_split('/\(/', $desc, 2); // on coupe en max 2 morceaux
@@ -41,10 +43,13 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "mefiance");
                     <p class="upgradeDesc upgradeDescEffect">
                         <?= htmlspecialchars($inside) ?>
                     </p>
-                    <img src="<?= $iconPath ?>" alt="icon">
                     <span id="upgradeBar-<?= $name ?>"></span>
-                    <p id="upgradeLvl-<?= $id ?>"><?= $level ?></p>
                     <span>
+                        <p>Niveau : </p>
+                        <p id="upgradeLvl-<?= $id ?>"><?= $level ?></p>
+                    </span>
+                    <span>
+                        <p>Prix : </p>
                         <p id="price-<?= $id ?>"><?= $price ?></p>
                         <p>M</p>
                     </span>
