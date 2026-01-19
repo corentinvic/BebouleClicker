@@ -17,7 +17,7 @@ include "../popupFunctions.php";
       <?php 
         $rangPerso = getRank(getUserByEmail($_SESSION["email"])["ID_Joueur"]);
         $totalJoueurs = getNbJoueurs();
-        $pourcentage = $rangPerso/$totalJoueurs*100;
+        $pourcentage = round(100 * (($rangPerso - 1) / $totalJoueurs), 2);
       ?>
       <p>Rang personnel : <?= htmlspecialchars($rangPerso) ?>/<?= htmlspecialchars($totalJoueurs) ?> (top <?= htmlspecialchars($pourcentage) ?>%)</p>
     </div>

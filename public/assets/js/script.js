@@ -160,6 +160,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const clickableBeboule = document.getElementById("clickableBeboule");
 
+  let totalPeluches = (JSON.parse(localStorage.getItem("ressources"))).nbPeluches;
+
   //multiplicateur d'améliorations
   const LS_KEYS = {
     base: "upgrades.baseMult",
@@ -169,6 +171,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function setNbPeluches(value) {
     const ressources = getRessources();
+
     ressources.nbPeluches = value;
     saveRessources(ressources);
 
@@ -517,6 +520,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (buttonId === "profilBtn") {
           const tempsJeuEl = modal.querySelector("#tempsJeu");
+
+          updateProfilStats();
 
           // Fonction pour formater les secondes
           function formatSecondsVerbose(seconds) {
@@ -920,7 +925,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     clickableBeboule.addEventListener("click", () => {
       const ressources = getRessources(); // lecture directe du LS
-      const newPeluches = (ressources.nbPeluches || 0) + getFinalClickMultiplier();
+      let finalClick = getFinalClickMultiplier();
+      const newPeluches = (ressources.nbPeluches || 0) + finalClick;
+      if (finalClick > 0) {
+        totalPeluches += finalClick;
+        localStorage.setItem("totalPeluches", totalPeluches);
+      }
       setNbPeluches(newPeluches);
       clickableBeboule.blur();
     });
@@ -928,7 +938,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.addEventListener("keydown", (e) => {
       if ((e.key === " " && !spacePressed) || (e.key === "Enter" && !enterPressed)) {
         const ressources = getRessources();
-        const newPeluches = (ressources.nbPeluches || 0) + getFinalClickMultiplier();
+        let finalClick = getFinalClickMultiplier();
+        const newPeluches = (ressources.nbPeluches || 0) + finalClick;
+        if (finalClick > 0) {
+          totalPeluches += finalClick;
+          localStorage.setItem("totalPeluches", totalPeluches);
+        }
         setNbPeluches(newPeluches);
 
         if (e.key === " ") spacePressed = true;
@@ -1015,7 +1030,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (factoryLevel <= 0) return;
 
     const productionParSeconde = Math.ceil(factoryLevel / 5);
-    console.log("Usine produit "+productionParSeconde+" peluches par seconde");
+    console.log("Usine produit " + productionParSeconde + " peluches par seconde");
 
     let lastUpdate = Date.now();
 
@@ -1026,6 +1041,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       const ressources = getRessources();
       const newPeluches = Math.floor((ressources.nbPeluches || 0) + productionParSeconde * deltaSec);
+      let finalClick = getFinalClickMultiplier();
+      totalPeluches += finalClick;
+      localStorage.setItem("totalPeluches", totalPeluches);
       setNbPeluches(newPeluches);
     }, 100);
   }
@@ -1089,6 +1107,26 @@ function updateUIFromStorage() {
     counter = ressources.nbPeluches;
 
   }
+}
+
+function updateProfilStats() {
+  const statsPeluche = document.getElementById("profil-stats-peluches");
+  if (!statsPeluche) return;
+
+  const statsPrestiges = document.getElementById("profil-stats-prestiges");
+  if (!statsPrestiges) return;
+
+  const statsMefiances = document.getElementById("profil-stats-mefiances");
+  if (!statsMefiances) return;
+
+  const statsCosmetiques = document.getElementById("profil-stats-cosmetiques");
+  if (!statsCosmetiques) return;
+
+  const statsSucces = document.getElementById("profil-stats-succes");
+  if (!statsSucces) return;
+
+
+  statsPeluche.textContent = "Peluches : " + (localStorage.getItem("totalPeluches") || 0);
 }
 
 
