@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<body>
+<script>
+  let ws = new WebSocket("ws://localhost:8080/");
+
+  ws.onopen = () => {
+    console.log("Connecté au WS !");
+    // Envoie un message d'identification au serveur
+    ws.send(JSON.stringify({ action: "identify", user_id: 1 }));
+  };
+
+  ws.onmessage = (event) => {
+    console.log("Message reçu :", event.data);
+  };
+
+  ws.onerror = (err) => {
+    console.error("Erreur WS :", err);
+  };
+</script>
+</body>
+</html>

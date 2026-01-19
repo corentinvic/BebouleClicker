@@ -1,3 +1,10 @@
+USE beboule_clicker_v12;
+DROP USER 'test'@'127.0.0.1';
+FLUSH PRIVILEGES;
+CREATE USER 'test'@'127.0.0.1' IDENTIFIED BY 'test';
+GRANT ALL PRIVILEGES ON sae.* TO 'test'@'127.0.0.1';
+FLUSH PRIVILEGES;
+
 DROP TABLE IF EXISTS Joueur_Amelioration;
 DROP TABLE IF EXISTS Joueur_Ressource;
 DROP TABLE IF EXISTS Joueur_Cosmetique;
@@ -19,7 +26,8 @@ CREATE TABLE IF NOT EXISTS Joueur(
     Pseudo VARCHAR(12) UNIQUE NOT NULL,
     Mail VARCHAR(255) UNIQUE NOT NULL,
     Mdp_hash VARCHAR(255) NOT NULL,
-    Temps_jeu INT DEFAULT 0
+    Temps_jeu INT DEFAULT 0,
+    Pieces_shop INT DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4; 
 
 CREATE TABLE IF NOT EXISTS Amelioration(
@@ -87,7 +95,8 @@ CREATE TABLE IF NOT EXISTS Joueur_Tag(
 CREATE TABLE IF NOT EXISTS Succes(
     ID_Succes INT PRIMARY KEY AUTO_INCREMENT,
     Nom_Succes VARCHAR(50),
-    Description VARCHAR(255)
+    Description VARCHAR(255),
+    Recompense VARCHAR(255)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS Joueur_Succes(
@@ -150,17 +159,17 @@ INSERT INTO Ressource (Nom_ressource, Description) VALUES
 
 -- ################# AMELIORATIONS #################
 INSERT INTO Amelioration (nom_amelioration, Description, Type, Valeur_effet, Cout_base, Cout_mult) VALUES
-('La clé', '@Seigneur Des Infos where clé ? (Augmente le nombre de peluches par clic)', 'normal', 1, 10, 2),
-('Luka Maret', 'Juste trop beau (Augmente la production de l usine à peluches)', 'normal', 5, 100, 2),
-('Le gouffre', 'Un simple jeu de societé. (Diminue les pertes de méfiance)', 'normal', 1, 50, 2),
-('Les extés au WEI', 'Le quiproquo qui a failli ruiner le WEI... (Augmente les peluches par clic)', 'prestige', 1, 10, 2),
-('Anthony CDF', 'Moi quand j attend les paiements (Augmente le gain de prestige)', 'prestige', 5, 100, 2),
-('Bertrand ITT', 'Diminue les pertes de méfiance', 'prestige', 1, 50, 2),
-('Paul Pattern', 'Diminue les pertes de méfiance', 'prestige', 1, 50, 2),
-('PPP', 'VPC :( (Augmente les peluches par clic)', 'mefiance', 1, 10, 2),
-('NNN', 'Let it rest. (Augmente le gain de mefiance)', 'mefiance', 5, 100, 2),
-('DDD', 'Destroy it. (Diminue les pertes de méfiance)', 'mefiance', 1, 50, 2),
-('Grande méfiance', 'Grande méfiance tu avaleras. (Diminue les pertes de méfiance)', 'mefiance', 1, 50, 2);
+('La clé', '@Seigneur Des Infos where clé ? (Augmente le nombre de peluches par clic) //appc', 'normal', 1, 10, 2),
+('Luka Maret', 'Juste trop beau (Augmente la production de l usine à peluches) //auap', 'normal', 5, 100, 2),
+('Le gouffre', 'Un simple jeu de societé. (Diminue les pertes de méfiance) //dpdm', 'normal', 1, 50, 2),
+('Les extés au WEI', 'Le quiproquo qui a failli ruiner le WEI... (Augmente les peluches par clic) //appc', 'prestige', 1, 10, 2),
+('Anthony CDF', 'Moi quand j attend les paiements (Augmente le gain de prestige) //agdp', 'prestige', 5, 100, 2),
+('Bertrand ITT', 'Diminue les pertes de méfiance //dpdm', 'prestige', 1, 50, 2),
+('Paul Pattern', 'Diminue les pertes de méfiance //dpdm', 'prestige', 1, 50, 2),
+('PPP', 'VPC :( (Augmente les peluches par clic) //appc', 'mefiance', 1, 10, 2),
+('NNN', 'Let it rest. (Augmente le gain de mefiance) //agdm', 'mefiance', 5, 100, 2),
+('DDD', 'Destroy it. (Diminue les pertes de méfiance) //dpdm', 'mefiance', 1, 50, 2),
+('Grande méfiance', 'Grande méfiance tu avaleras. (Diminue les pertes de méfiance) //dpdm', 'mefiance', 1, 50, 2);
 
 
 -- ################# COSMETIQUES #################
@@ -175,9 +184,16 @@ INSERT INTO Tag (Nom_Tag) VALUES
 ('Pro');
 
 -- ################# SUCCES #################
-INSERT INTO Succes (Nom_Succes, Description) VALUES
-('Premier clic', 'Félicitations pour ton premier clic !'),
-('100 peluches', 'Tu as accumulé 100 peluches');
+INSERT INTO Succes (Nom_Succes, Description, Recompense) VALUES
+('Premier clic', 'Félicitations pour ton premier clic !', 'c:1'),
+('Cliquer 67 fois', '69>67 ikiag', 'skin:beboule_67'),
+('Cliquer 1212 fois', '', 'c:12'),
+('Amasser 12 Jaloux', '', 'easteregg:shop_secret'),
+('Amasser 120 gribouilles', '', 'skin:gribouille'),
+('Acheter la 1ère amélioration', '', 'c:10'),
+('Atteindre le niveau 12 sur une amélioration', '', 'c:100'),
+('Atteindre le niveau 1212 sur une amélioration', '', 'message:wtf t''as une vie frero, va bosser t''as cru on allait recompenser un chomeur comme toi ?? Espece de nullos.'),
+('Trouver le succès caché', '', 'skin:beboule_carton');
 
 -- ################# RELATIONS JOUEUR #################
 -- Ressources des joueurs

@@ -18,11 +18,15 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "mefiance");
                 <?php
                 // Protection si les clefs manquent
                 $id = htmlspecialchars($u['ID_Amelioration'] ?? '?');
-                $name = htmlspecialchars($u['nom_amelioration'] ?? 'Nom inconnu');
+                $name = htmlspecialchars($u['nom_amelioration'] ?? 'Inconnu');
                 $desc = htmlspecialchars($u['Description'] ?? 'Aucune description');
                 $level = htmlspecialchars($u['Niveau_amelioration']);
+                $price = htmlspecialchars($u['Cout_base'] + $u["Cout_mult"] * $level);
+                $iconPath = "assets/images/icons/upgrades/" . slugify($name) . ".png";
                 ?>
                 <div id="upgrade-<?= $id ?>" class="upgradeItem">
+                    
+                    <img src="<?= $iconPath ?>" alt="icon">
                     <p><?= $name ?></p>
                     <?php
                     $parts = preg_split('/\(/', $desc, 2); // on coupe en max 2 morceaux
@@ -39,7 +43,16 @@ $upgrades = initUpgradesItems($_SESSION['user_id'] ?? 0, "mefiance");
                     <p class="upgradeDesc upgradeDescEffect">
                         <?= htmlspecialchars($inside) ?>
                     </p>
-                    <p><?= $level ?></p>
+                    <span id="upgradeBar-<?= $name ?>"></span>
+                    <span>
+                        <p>Niveau : </p>
+                        <p id="upgradeLvl-<?= $id ?>"><?= $level ?></p>
+                    </span>
+                    <span>
+                        <p>Prix : </p>
+                        <p id="price-<?= $id ?>"><?= $price ?></p>
+                        <p>M</p>
+                    </span>
                     <button class="buy-upgrade-btn" data-id="<?= $id ?>">Acheter</button>
                 </div>
             <?php endforeach; ?>

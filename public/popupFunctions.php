@@ -218,3 +218,39 @@ function slugify($str)
 
     return $str;
 }
+
+function getCosmetics($userId) {
+    global $pdo;
+    
+    $stmt = $pdo->prepare("
+        SELECT COUNT(*)
+        FROM Joueur_Cosmetique
+        WHERE ID_Joueur = ?
+    ");
+    $stmt->execute([$userId]);
+    
+    $unlockedCosmetics = $stmt->fetchColumn();
+
+    $stmt = $pdo->prepare("
+        SELECT COUNT(*)
+        FROM Cosmetique
+    ");
+    $stmt->execute();
+    $totalCosmetiques = $stmt->fetchColumn();
+
+    return $unlockedCosmetics."/".$totalCosmetiques;
+}
+
+function getSucces($userId) {
+    global $pdo;
+    
+    $stmt = $pdo->prepare("
+        SELECT s.* 
+        FROM Joueur_Succes js
+        JOIN Succes s ON js.ID_Succes = s.ID_Succes
+        WHERE js.ID_Joueur = ?
+    ");
+    $stmt->execute([$userId]);
+    
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}

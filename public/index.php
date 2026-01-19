@@ -1,6 +1,6 @@
 <?php
 include "./includes/header.php";
-// include "./shopFunctions.php";
+initLocalStorage();
 ?>
 
 
@@ -17,7 +17,7 @@ include "./includes/header.php";
       <button id="upgradesBtn"> <img src="assets/images/icons/upgrades-icon.png" alt="upgrades"> </button>
       <button id="prestigeBtn"> <img src="assets/images/icons/prestige-icon.png" alt="prestige"> </button>
       <button id="mefianceBtn"> <img src="assets/images/icons/mefiance-icon.png" alt="mefiance"> </button>
-</div>
+    </div>
 
     <div id="settings">
       <button id="settingsBtn"></button>
@@ -47,12 +47,19 @@ include "./includes/header.php";
       <li id="cptPeluches">nb peluches : <?= getNbPeluches($_SESSION['user_id']);  ?></li>
       <li id="cptNivPrestige">niveau Prestige : 0</li>
       <li id="cptNivMefiance">niveau Méfiance : 0</li>
+      <li id="factoryInfo">
+        🏭 Usine niveau : <span id="factoryLevel">0</span>
+      </li>
     </ul>
   </div>
   <div class="foreground">
 
   </div>
 </main>
+<script>
+  const USER_ID = <?= json_encode($_SESSION['user_id']); ?>;
+</script>
+<!-- <script src="assets/js/script.js"></script> -->
 </body>
 
 </html>

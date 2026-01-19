@@ -19,6 +19,20 @@ function getNbPeluches($userid)
     return (int)$stmt->fetchColumn();
 }
 
+function getRessources($userid)
+{
+    global $pdo;
+    $stmt = $pdo->prepare("
+        SELECT ID_Ressource, Quantite
+        FROM joueur_ressource
+        WHERE ID_Joueur = :userid
+    ");
+    $stmt->execute([":userid" => $userid]);
+
+    return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+}
+
+
 // Renvoie soit tous les tags, soit tous les tags du joueur
 function getTags($userid = null)
 {
@@ -42,6 +56,15 @@ function getTags($userid = null)
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
+
+function getUpgrades(): array
+{
+    global $pdo;
+    $stmt = $pdo->query("SELECT * FROM amelioration");
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+
 function setHighScore($userid, $game, $score)
 {
     global $pdo;
@@ -63,7 +86,7 @@ function getHighScore($userid)
 {
     global $pdo;
 
-    $minijeux = ["angrybird", "doodlejump"];
+    $minijeux = ["angrybird", "doodlejump", "beboulecle12", "beboulejack"];
 
     $stmt = $pdo->prepare("SELECT MiniJeu, Score FROM Highscore WHERE ID_Joueur = :userid");
     $stmt->execute([
@@ -90,13 +113,87 @@ function getHighScore($userid)
     return $highscores;
 }
 
-
-
-function claimAchievement($id_user, $id_succes)
+function claimAchievement($userid, $id_succes)
 {
     global $pdo;
-    $stmt = $pdo->prepare('UPDATE Joueur_Succes SET Claimed = 1 WHERE ID_Joueur = :id_user AND ID_Succes = :id_succes');
-    $stmt->execute([':id_user' => $id_user, ':id_succes' => $id_succes]);
+    // Marquer comme réclamé
+    $stmt = $pdo->prepare(
+        'UPDATE Joueur_Succes
+         SET Claimed = 1
+         WHERE ID_Joueur = :id_user AND ID_Succes = :id_succes'
+    );
+    $stmt->execute([
+        ':id_user' => $userid,
+        ':id_succes' => $id_succes
+    ]);
+
+    // Récupérer le succès
+    $stmt = $pdo->prepare(
+        "SELECT Recompense FROM Succes WHERE ID_Succes = :id_succes"
+    );
+    $stmt->execute([':id_succes' => $id_succes]);
+    $effect = $stmt->fetchColumn();
+
+    // Sécurité
+    if ($effect === false) {
+        return false;
+    }
+
+    [$effectCat, $effectVal] = explode(":", $effect, 2);
+    switch ($effectCat) {
+        case "c": // shop coins
+            addShopCoins($userid, (int)$effectVal);
+            break;
+        case "skin":
+            unlockSkin($userid, $effectVal);
+            break;
+        case "message":
+            $_SESSION['achievement_message'] = $effectVal;
+            break;
+    }
+
+    return true;
+}
+
+
+function addShopCoins($userid, $number)
+{
+    global $pdo;
+    $stmt = $pdo->prepare("SELECT Pieces_shop FROM Joueur WHERE ID_Joueur = :id_user");
+    $stmt->execute([":id_user" => $userid]);
+    $coins = (int) $stmt->fetchColumn();
+    $coins += $number;
+    if ($coins < 0) $coins = 0;
+    $stmt = $pdo->prepare("UPDATE Joueur SET Pieces_shop = :coins WHERE ID_Joueur = :id_user");
+    $stmt->execute([":coins" => $coins, ":id_user" => $userid]);
+}
+
+function unlockSkin($userid, $nom_cosmetique)
+{
+    global $pdo;
+
+    $stmt = $pdo->prepare(
+        "SELECT ID_Cosmetique FROM Cosmetique WHERE Nom_cosmetique = :nom"
+    );
+    $stmt->execute([":nom" => $nom_cosmetique]);
+
+    $id_cosmetique = $stmt->fetchColumn();
+
+    //si pas trouvé → on sort
+    if ($id_cosmetique === false) {
+        return false;
+    }
+
+    $stmt = $pdo->prepare(
+        "INSERT INTO Joueur_cosmetique (ID_Joueur, ID_Cosmetique)
+         VALUES (:userid, :id_cosmetique)"
+    );
+    $stmt->execute([
+        ":userid" => $userid,
+        ":id_cosmetique" => $id_cosmetique
+    ]);
+
+    return true;
 }
 
 
@@ -173,47 +270,45 @@ function handlePostForm(string $formType, array $expectedFields)
 
     $data = [];
     $errors = [];
-    //stockage de tous les champs expected dans $data
-    $optionalFields = ['pseudo']; // champs qui peuvent être vides
+    $optionalFields = ['pseudo'];
+
     foreach ($expectedFields as $field) {
         $value = trim($_POST[$field] ?? '');
         $data[$field] = $value;
 
-        // Validation obligatoire uniquement si le champ n'est pas optionnel
         if ($value === '' && !in_array($field, $optionalFields)) {
             $errors[] = "Le champ '$field' est requis.";
         }
     }
 
-
     if ($formType === 'register') {
-        if (!empty($data['mail']) && !filter_var($data['mail'], FILTER_VALIDATE_EMAIL)) $errors[] = "Adresse e-mail invalide.";
-        if (!empty($data['password']) && strlen($data['password']) < 8) $errors[] = "Le mot de passe doit contenir au moins 8 caractères.";
+        if (!empty($data['mail']) && !filter_var($data['mail'], FILTER_VALIDATE_EMAIL))
+            $errors[] = "Adresse e-mail invalide.";
+        if (!empty($data['password']) && strlen($data['password']) < 8)
+            $errors[] = "Le mot de passe doit contenir au moins 8 caractères.";
     }
 
-    //s'il y a une quelconque erreur, on la renvoie avant de continuer
     if (!empty($errors)) return ['errors' => $errors, 'result' => null];
 
     if ($formType === 'login') {
-        $res = handleLogin($data['mail'] ?? '', $data['password']);
-        //dans le cas d'une erreur renvoyée par handleLogin
-        if (is_array($res) && isset($res['success']) && $res['success'] === false) {
-            return ['errors' => [$res['error'] ?? 'Erreur connexion'], 'result' => null];
-        }
-        // SUCCÈS : retourne résultat clair
+        $res = handleLogin($data['mail'], $data['password']);
+        if ($res['success'] === false)
+            return ['errors' => [$res['error']], 'result' => null];
+
         return ['errors' => [], 'result' => $res];
     }
 
     if ($formType === 'register') {
-        $res = handleSignIn($data['pseudo'] ?? null, $data['mail'], $data['password']);
-        if (is_array($res) && isset($res['success']) && $res['success'] === false) {
-            return ['errors' => [$res['error'] ?? 'Erreur inscription'], 'result' => null];
-        }
+        $res = handleSignIn($data['pseudo'], $data['mail'], $data['password']);
+        if ($res['success'] === false)
+            return ['errors' => [$res['error']], 'result' => null];
+
         return ['errors' => [], 'result' => $res];
     }
 
-    return ['errors' => ["Type de formulaire inconnu : $formType"], 'result' => null];
+    return ['errors' => ["Type de formulaire inconnu"], 'result' => null];
 }
+
 
 
 // Fonction pour gérer la connexion de l'utilisateur
@@ -343,6 +438,32 @@ function checkLogin()
         exit();
     }
 }
+
+
+function initLocalStorage()
+{
+    $ressources = getRessources($_SESSION['user_id']);
+    $upgrades = getUpgrades();
+?>
+    <script>
+        const phpData = <?= json_encode([
+                            "nbPeluches"   => (int)$ressources['1'],
+                            "nbPrestiges"  => (int)$ressources['2'],
+                            "nbMefiances"  => (int)$ressources['3'],
+                            "upgrades"     => $upgrades
+                        ]) ?>;
+
+        Object.entries(phpData).forEach(([key, value]) => {
+            if (typeof value === "object") {
+                localStorage.setItem(key, JSON.stringify(value));
+            } else {
+                localStorage.setItem(key, value);
+            }
+        });
+    </script>
+<?php
+}
+
 
 
 

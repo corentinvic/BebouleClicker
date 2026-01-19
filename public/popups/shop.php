@@ -18,8 +18,8 @@ $allSkins = initShopItems();
   <!-- Corps du shop -->
   <div class="shopBody">
 
-    <!-- Catégories -->
-    <div class="shopCategories">
+    <!-- Catégories scrollables -->
+    <div class="shopCategories" id="shopCategoriesContainer">
       <?php foreach ($allSkins as $categoryName => $categoryElements): ?>
         <p class="shopCategoryName" data-category="<?= htmlspecialchars($categoryName) ?>">
           <?= htmlspecialchars($categoryName) ?>
@@ -41,7 +41,6 @@ $allSkins = initShopItems();
           <?php endforeach; ?>
         </div>
       <?php endforeach; ?>
-      <p><?php //var_dump($allSkins) ?></p>
     </div>
 
   </div>

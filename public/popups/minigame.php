@@ -17,7 +17,6 @@ $highscores = getHighScore($_SESSION['user_id']);
   </div>
   <div class="miniGamesBody">
     <div class="miniGamesElements scollableClass">
-
       <?php
       foreach ($allGames as $image):
         $parts = explode('/', $image);
