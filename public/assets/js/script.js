@@ -496,12 +496,56 @@ document.addEventListener("DOMContentLoaded", async () => {
       closeOtherUpgrades(popup.modalId);
     }
 
+
     fetch(popup.phpFile)
       .then((res) => res.text())
       .then((html) => {
         modal.innerHTML = html;
         modal.style.display = "block";
         document.body.style.overflow = "hidden";
+
+        if (buttonId === "profilBtn") {
+          const tempsJeuEl = modal.querySelector("#tempsJeu");
+
+          // Fonction pour formater les secondes
+          function formatSecondsVerbose(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            return `${h} h ${m} min ${s} s`;
+          }
+
+          // Fonction pour mettre à jour l'affichage
+          function updateTempsJeuUI(seconds) {
+            if (tempsJeuEl) {
+              tempsJeuEl.textContent = "Temps de jeu : " + formatSecondsVerbose(seconds);
+            }
+          }
+
+          // Affichage initial depuis dataset
+          let tempsInitial = 0;
+          if (tempsJeuEl) {
+            tempsInitial = parseInt(tempsJeuEl.dataset.seconds) || 0;
+            updateTempsJeuUI(tempsInitial);
+          }
+
+          // Écoute des messages WebSocket pour le temps de jeu
+          if (window.ws) {
+            window.ws.addEventListener("message", (event) => {
+              try {
+                const data = JSON.parse(event.data);
+
+                // Type envoyé par le serveur WebSocket pour le temps total
+                if (data.type === "update_playtime") {
+                  updateTempsJeuUI(data.seconds);
+                }
+              } catch (err) {
+                console.error("Erreur parsing message WS :", err);
+              }
+            });
+          }
+        }
+
 
         // ############# AMÉLIORATIONS ###################
         if (upgradesBtns.includes(buttonId)) {

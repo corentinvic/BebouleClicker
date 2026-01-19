@@ -9,10 +9,11 @@ use Ratchet\ConnectionInterface;
 use Ratchet\Server\IoServer;
 use Ratchet\Http\HttpServer;
 use Ratchet\WebSocket\WsServer;
+use React\EventLoop\Loop;
 
 class WS implements MessageComponentInterface
 {
-
+    private array $playtimeTimers = [];
     private \SplObjectStorage $clients;
     private array $users = [];
 
@@ -43,6 +44,14 @@ class WS implements MessageComponentInterface
                 $this->users[$user_id][] = $from;
 
                 echo "User identifié : $user_id\n";
+
+
+                // Initialisation du timer de temps de jeu
+                if (!isset($this->playtimeTimers[$user_id])) {
+                    $this->playtimeTimers[$user_id] = time();
+                }
+
+
                 $this->sendAllResources($user_id);
                 break;
 
@@ -175,13 +184,40 @@ class WS implements MessageComponentInterface
         echo "Erreur WS : {$e->getMessage()}\n";
         $conn->close();
     }
+    public function getUsers(): array {
+        return $this->users;
+    }
+
 }
 
+$wsApp = new WS();
 $server = IoServer::factory(
-    new HttpServer(new WsServer(new WS())),
+    new HttpServer(new WsServer($wsApp)),
     8081,
     '127.0.0.1'
 );
+
+Loop::addPeriodicTimer(30, function () use ($wsApp) {
+    global $pdo;
+
+    foreach ($wsApp->getUsers() as $user_id => $connections) {
+        if (empty($connections)) continue;
+
+        try {
+            $stmt = $pdo->prepare("
+                UPDATE Joueur
+                SET Temps_jeu = Temps_jeu + 30
+                WHERE ID_Joueur = ?
+            ");
+            $stmt->execute([$user_id]);
+
+            echo "[PLAYTIME] +30s pour user $user_id\n";
+        } catch (PDOException $e) {
+            echo "[PLAYTIME ❌] user $user_id : {$e->getMessage()}\n";
+        }
+    }
+});
+
 
 echo "WebSocket sur ws://127.0.0.1:8081\n";
 $server->run();
