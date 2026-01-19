@@ -26,7 +26,7 @@ include "../popupFunctions.php";
         <?php
           $rangPerso = getRank(getUserByEmail($_SESSION["email"])["ID_Joueur"]);
           $totalJoueurs = getNbJoueurs();
-          $pourcentage = $rangPerso/$totalJoueurs*100;
+          $pourcentage = round(100 * (($rangPerso - 1) / $totalJoueurs), 2);
         ?>
         <p>Rang personnel : <?= htmlspecialchars($rangPerso) ?>/<?= htmlspecialchars($totalJoueurs) ?> (top <?= htmlspecialchars($pourcentage) ?>%)</p>
         <p>Easter eggs : <?= 12 ?></p>
@@ -52,18 +52,17 @@ include "../popupFunctions.php";
   <div class="profilStats">
     <span class="close">&times;</span>
     <div class="stats">
+      <?php $cosmetics = getCosmetics($_SESSION['user_id'])?>
       <img src="assets/images/icons/beboule.png" alt="beboule">
-      <p>Peluches : </p>
+      <p id="profil-stats-peluches">Peluches : 0</p>
       <img src="assets/images/icons/prestige-icon.png" alt="prestige">
-      <p>Prestiges : </p>
+      <p id="profil-stats-prestiges">Prestiges : 0</p>
       <img src="assets/images/icons/mefiance-icon.png" alt="mefiance">
-      <p>Méfiances : </p>
+      <p id="profil-stats-mefiances">Méfiances : 0</p>
       <img src="assets/images/icons/shop-icon.png" alt="shop">
-      <p>Cosmétiques : </p>
+      <p id="profil-stats-cosmetiques">Cosmétiques : <?= $cosmetics ?></p>
       <img src="assets/images/icons/achievements-icon.png" alt="succes">
-      <p>Succès : </p>
-      <img src="assets/images/icons/miniGames-icon.png" alt="mini-jeux">
-      <p>Mini-jeux : </p>
+      <p id="profil-stats-succes">Succès : 0/12</p>
     </div>
   </div>
 </div>
