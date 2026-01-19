@@ -1,5 +1,38 @@
 document.addEventListener("DOMContentLoaded", () => {
 
+    // ######################## Cinématique intro ########################
+    const jeuPrincipal = document.getElementById("jeuPrincipal");
+    const premierChargement = jeuPrincipal.dataset.premierChargement === "1";
+
+    if (premierChargement) {
+        const videoIntro = document.getElementById("videoIntro");
+        const sceneIntro = document.getElementById("sceneIntro");
+        const chaise = document.getElementById("ChaiseIntro");
+        //const texteDialogue = document.getElementById("texteDialogue");
+
+        /*const dialoguesIntro = [
+            "Ce dessin est étrange...",
+            "Je sens quelque chose de bizarre émaner cette chaise..."
+        ];*/
+
+        videoIntro.addEventListener("ended", () => {
+            videoIntro.style.display = "none";
+            sceneIntro.style.display = "block";
+
+            /*  dialoguesIntro.forEach(txt => {
+                  const div = document.createElement("div");
+                  div.classList.add("dialog");
+                  div.textContent = txt;
+                  texteDialogue.appendChild(div);
+              });*/
+        });
+
+        chaise.addEventListener("click", () => {
+            document.getElementById("cinematiqueIntro").style.display = "none";
+            jeuPrincipal.style.display = "block";
+        });
+        jeuPrincipal.style.display = "none";
+    }
     // Map des boutons -> modals -> fichiers PHP
     const popups = {
         shopBtn: { modalId: "shopModal", phpFile: "popups/shop.php" },
@@ -124,17 +157,25 @@ document.addEventListener("DOMContentLoaded", () => {
     // ######################## DIALOGUES ########################
     const conteneurDialogues = document.getElementById("dialogContainer");
     const listeDialogues = document.getElementById("dialogList");
-    let dialogueQueue = [];
-    let dialoguePlaying = false;
 
-    // Fonction pour ajouter un dialogue
     function ajouterDialogue(texte) {
         const bloc = document.createElement("div");
         bloc.classList.add("dialog");
         bloc.textContent = texte;
         listeDialogues.appendChild(bloc);
-
         conteneurDialogues.scrollTop = conteneurDialogues.scrollHeight;
+    }
+
+    function jouerDialogueAvecDelai(dialogues) {
+        let index = 0;
+        function afficherSuivant() {
+            ajouterDialogue(dialogues[index]);
+            index++;
+            if (index < dialogues.length) {
+                setTimeout(afficherSuivant, 3000);
+            }
+        }
+        afficherSuivant();
     }
 
 
@@ -213,7 +254,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let paliersDéjàDéclenchés = new Set();
 
-    function afficherSuivant() {
+    function vérifierDialogue(totalPeluches) {
+    const sortedPaliers = Object.keys(dialoguesParPalier).map(Number).sort((a,b) => a-b);
+    for (const palier of sortedPaliers) {
+        if (totalPeluches >= palier && !paliersDéjàDéclenchés.has(palier)) {
+            paliersDéjàDéclenchés.add(palier);
+            jouerDialogueAvecDelai(dialoguesParPalier[palier]);
+        }
+    }
+}
+
+    /*function afficherSuivant() {
         ajouterDialogue(dialogues[index]);
         index++;
         if (index < dialogues.length) {
@@ -266,23 +317,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         afficherSuivant();
-    }
+    }*/
     // Vérifie si on doit déclencher un palier
 
-    let dialogueEnCours = false;
-
-    function vérifierDialogue(totalPeluches) {
-        const paliers = Object.keys(dialoguesParPalier).map(Number).sort((a, b) => a - b);
-
-        for (const palier of paliers) {
-            if (totalPeluches >= palier && !paliersDéjàDéclenchés.has(palier)) {
-                paliersDéjàDéclenchés.add(palier);
-                dialogueQueue.push([...dialoguesParPalier[palier]]);
-            }
-        }
-
-        playDialogueQueue();
-    }
+    //let dialogueEnCours = false;
 
     //############# Evenement ###################
     let eventUnlocked = false;
@@ -598,52 +636,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     LancerEvenementAleatoire();
 
-    // ######################## Cinématique intro ########################
-    const videoIntro = document.getElementById("videoIntro");
-    if (!videoIntro)
-        return;
-
-    const sceneIntro = document.getElementById("sceneIntro");
-    const cinematiqueIntro = document.getElementById("cinematiqueIntro");
-    const texteDialogueIntro = document.getElementById("texteDialogue");
-    const zoneClicIntro = document.getElementById("zoneClic");
-
-    const dialoguesIntro = [
-        "Ce dessin est étrange...",
-        "Je sens quelque chose de bizarre émaner cette chaise..."
-    ];
-
-    let indexDialogueIntro = 0;
-
-    videoIntro.addEventListener("ended", () => {
-        videoIntro.style.display = "none";
-        sceneIntro.style.display = "block";
-    });
-
-    zoneClicIntro.addEventListener("click", () => {
-        window.location.href = "index.php";
-    });
-
-    /* ---- Dialogue d'entrée de jeu ---- */
-    const dialogueContainer = document.getElementById("dialogContainer");
-    const premierChargement = dialogueContainer.dataset.premierChargement === "1";
-
-    if (premierChargement) {
-        const dialoguesIntroJeu = [
-        "Je revis !  c'est toi qui m'a réveillé?",
-        "Enchanté, je suis beboule, le dieu des peluches oublié de tous ",
-        "Tu m'as l'air d'être très fort en clique",
-        "Prépare-toi, je te fais l'honneur d'être la personne qui me sauvera",
-        "Clique! Créer des peluches à mon effigie afin que le monde se souvient de moi. Ainsi, je pourrais me venger de ceux qui m'ont fais du mal"
-        ];
-
-        dialoguesIntroJeu.forEach(texte => {
-            const bloc = document.createElement("div");
-            bloc.classList.add("dialog");
-            bloc.textContent = texte;
-            dialogueContainer.appendChild(bloc);
-        });
-    }
 
     //############# Clic sur beboule ############
     const clickableBeboule = document.getElementById("clickableBeboule");
