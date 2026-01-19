@@ -59,7 +59,6 @@ initLocalStorage();
 <script>
   const USER_ID = <?= json_encode($_SESSION['user_id']); ?>;
 </script>
-<!-- <script src="assets/js/script.js"></script> -->
 </body>
 
 </html>
