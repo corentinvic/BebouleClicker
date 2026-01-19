@@ -22,8 +22,8 @@ include "../popupFunctions.php";
         $temps = (int)$user["Temps_jeu"];
         ?>
 
-        <p>Temps de jeu : <?= formatSecondsVerbose($temps) ?></p>
-        <?php 
+        <p id="tempsJeu" data-seconds="<?= $temps ?>">Temps de jeu : <?= formatSecondsVerbose($temps) ?></p>
+        <?php
           $rangPerso = getRank(getUserByEmail($_SESSION["email"])["ID_Joueur"]);
           $totalJoueurs = getNbJoueurs();
           $pourcentage = $rangPerso/$totalJoueurs*100;
