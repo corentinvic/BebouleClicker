@@ -199,7 +199,6 @@ ul#compteurs li{
     margin-top: 3em;
     padding: 20px;
     border-radius: 10px;
-    height: 66vh;
     width: 80%;
     max-width: 100%;
     text-align: center;
@@ -1272,7 +1271,6 @@ ul#compteurs li{
 .shopBody {
     background-color: #C4B587;
     padding: 1.5em;
-    height: calc(83vh - 14vh - 40px);
 }
 
 /* Éléments du shop */
@@ -2398,4 +2396,49 @@ button.unclaimed-achievement-btn:hover {
 
 .shopElements img{
     width: 80%;
+}
+
+/* Container principal des éléments du shop */
+.shopElements {
+  position: relative;
+  width: 100%;
+  min-height: 400px;
+  overflow-y: auto;
+}
+
+/* Container des éléments de catégorie - CACHÉ PAR DÉFAUT */
+.shopCategoryElements {
+  display: none !important;
+  grid-template-columns: repeat(4,1fr);
+  gap: 15px;
+  width: 100%;
+}
+
+/* Quand la catégorie est active - VISIBLE */
+.shopCategoryElements.shop-active {
+  display: grid !important;
+}
+
+/* Style pour les catégories */
+.shopCategoryName {
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 10px 15px;
+  user-select: none;
+  display: inline-block;
+  margin: 5px;
+  border-radius: 5px;
+}
+
+.shopCategoryName:hover {
+  opacity: 0.8;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Catégorie active */
+.shopCategoryName.active {
+  font-weight: bold;
+  border-bottom: 3px solid #ffd700;
+  color: #ffd700;
+  background-color: rgba(255, 255, 255, 0.15);
 }
