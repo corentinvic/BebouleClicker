@@ -8,23 +8,23 @@ document.addEventListener("DOMContentLoaded", () => {
         const videoIntro = document.getElementById("videoIntro");
         const sceneIntro = document.getElementById("sceneIntro");
         const chaise = document.getElementById("ChaiseIntro");
-        //const texteDialogue = document.getElementById("texteDialogue");
+        const texteDialogue = document.getElementById("texteDialogue");
 
-        /*const dialoguesIntro = [
+        const dialoguesIntro = [
             "Ce dessin est étrange...",
             "Je sens quelque chose de bizarre émaner cette chaise..."
-        ];*/
+        ];
 
         videoIntro.addEventListener("ended", () => {
             videoIntro.style.display = "none";
             sceneIntro.style.display = "block";
 
-            /*  dialoguesIntro.forEach(txt => {
-                  const div = document.createElement("div");
-                  div.classList.add("dialog");
-                  div.textContent = txt;
-                  texteDialogue.appendChild(div);
-              });*/
+            dialoguesIntro.forEach(txt => {
+                const div = document.createElement("div");
+                div.classList.add("dialog");
+                div.textContent = txt;
+                texteDialogue.appendChild(div);
+            });
         });
 
         chaise.addEventListener("click", () => {
@@ -33,6 +33,14 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         jeuPrincipal.style.display = "none";
     }
+
+     const dialoguesIntroJeu = [
+         "Je revis ! C'est toi qui m'a réveillé ?",
+         "Enchanté, je suis beboule, le dieu des peluches oublié de tous",
+         "Tu m'as l'air d'être très fort en clique",
+         "Prépare-toi, je te fais l'honneur d'être la personne qui me sauvera",
+         "Clique ! Créer des peluches à mon effigie afin que le monde se souvienne de moi..."
+     ];
     // Map des boutons -> modals -> fichiers PHP
     const popups = {
         shopBtn: { modalId: "shopModal", phpFile: "popups/shop.php" },
@@ -157,25 +165,17 @@ document.addEventListener("DOMContentLoaded", () => {
     // ######################## DIALOGUES ########################
     const conteneurDialogues = document.getElementById("dialogContainer");
     const listeDialogues = document.getElementById("dialogList");
+    let dialogueQueue = [];
+    let dialoguePlaying = false;
 
+    // Fonction pour ajouter un dialogue
     function ajouterDialogue(texte) {
         const bloc = document.createElement("div");
         bloc.classList.add("dialog");
         bloc.textContent = texte;
         listeDialogues.appendChild(bloc);
-        conteneurDialogues.scrollTop = conteneurDialogues.scrollHeight;
-    }
 
-    function jouerDialogueAvecDelai(dialogues) {
-        let index = 0;
-        function afficherSuivant() {
-            ajouterDialogue(dialogues[index]);
-            index++;
-            if (index < dialogues.length) {
-                setTimeout(afficherSuivant, 3000);
-            }
-        }
-        afficherSuivant();
+        conteneurDialogues.scrollTop = conteneurDialogues.scrollHeight;
     }
 
 
@@ -254,17 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let paliersDéjàDéclenchés = new Set();
 
-    function vérifierDialogue(totalPeluches) {
-    const sortedPaliers = Object.keys(dialoguesParPalier).map(Number).sort((a,b) => a-b);
-    for (const palier of sortedPaliers) {
-        if (totalPeluches >= palier && !paliersDéjàDéclenchés.has(palier)) {
-            paliersDéjàDéclenchés.add(palier);
-            jouerDialogueAvecDelai(dialoguesParPalier[palier]);
-        }
-    }
-}
-
-    /*function afficherSuivant() {
+    function afficherSuivant() {
         ajouterDialogue(dialogues[index]);
         index++;
         if (index < dialogues.length) {
@@ -317,10 +307,23 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         afficherSuivant();
-    }*/
+    }
     // Vérifie si on doit déclencher un palier
 
-    //let dialogueEnCours = false;
+    let dialogueEnCours = false;
+
+    function vérifierDialogue(totalPeluches) {
+        const paliers = Object.keys(dialoguesParPalier).map(Number).sort((a, b) => a - b);
+
+        for (const palier of paliers) {
+            if (totalPeluches >= palier && !paliersDéjàDéclenchés.has(palier)) {
+                paliersDéjàDéclenchés.add(palier);
+                dialogueQueue.push([...dialoguesParPalier[palier]]);
+            }
+        }
+
+        playDialogueQueue();
+    }
 
     //############# Evenement ###################
     let eventUnlocked = false;
@@ -589,7 +592,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* ---- Gestion aléatoire des évènements ---- */
-    const evenementsAleatoire = [
+    const evenementsAleatoires = [
         {
             id: "event1",
             estDebloque: () => eventUnlocked,

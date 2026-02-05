@@ -5,7 +5,7 @@ if (!isset($_SESSION['premierChargementJeu'])) {
     $_SESSION['premierChargementJeu'] = true;
 }
 $premierChargement = !empty($_SESSION['premierChargementJeu']);
-unset($_SESSION['premierChargementJeu']);
+$_SESSION['premierChargementJeu'] = false;
 ?>
 
 <!DOCTYPE html>
