@@ -878,16 +878,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (eventRunning) return;
     eventRunning = true;
 
-    const gifDiv = document.createElement("div");
-    gifDiv.id = "eventGifJaloux";
-    document.body.appendChild(gifDiv);
+        const gifDiv = document.createElement("div");
+        gifDiv.id = "eventGifJaloux";
+        document.body.appendChild(gifDiv);
 
-    const gif = document.createElement("img");
-    gif.src = "assets/images/Evenement/Thanoux_coming.gif";
-    gif.alt = "gif event";
-    gifDiv.appendChild(gif);
+        const gif = document.createElement("img");
+        gif.src = "assets/images/Evenement/Thanoux_coming.gif";
+        gif.alt = "gif event";
+        gifDiv.appendChild(gif);
 
-    gifDiv.style.display = "flex";
+        gifDiv.style.display = "flex";
 
     const duration = 6000; // 6 secondes avant la pluie de têtes
     setTimeout(() => {
@@ -901,7 +901,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const eventDuration = 6000; // durée de l'event
     const spawnRate = 300; // intervalle entre les têtes
 
-    const interval = setInterval(spawnHead, spawnRate);
+        const interval = setInterval(spawnHead, spawnRate);
 
     setTimeout(() => {
       clearInterval(interval);
@@ -915,10 +915,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     head.classList.add("falling-head");
     head.style.left = Math.random() * 90 + "vw"; // position aléatoire de spawn des têtes
 
-    // Vitesse aléatoire ()
-    const speed = 2 + Math.random() * 3;
-    head.style.transition = `top ${speed}s linear`;
-    document.body.appendChild(head);
+        // Vitessee aléatoire pour chaque tête
+        const speed = 2 + Math.random() * 3;
+        head.style.transition = `top ${speed}s linear`;
+        document.body.appendChild(head);
 
     setTimeout(() => {
       head.style.top = "110vh";

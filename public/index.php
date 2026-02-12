@@ -1,16 +1,47 @@
 <?php
 include "./includes/header.php";
-initLocalStorage();
+// include "./shopFunctions.php";
+if (!isset($_SESSION['premierChargementJeu'])) {
+    $_SESSION['premierChargementJeu'] = true;
+}
+$premierChargement = !empty($_SESSION['premierChargementJeu']);
+$_SESSION['premierChargementJeu'] = false;
 ?>
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Beboule Clicker v12</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
 
+<?php if ($premierChargement): ?>
+<div id="cinematiqueIntro">
+    <video id="videoIntro" autoplay muted>
+        <source src="assets/intro/cinematique.mp4" type="video/mp4">
+    </video>
+
+    <div id="sceneIntro" style="display:none;">
+        <img src="assets/intro/Fond.jpg" id="fondClasse">
+        <img src="assets/intro/Chaise.png" id="ChaiseIntro">
+        <div id="boiteDialogue">
+            <p id="texteDialogue"></p>
+        </div>
+        <div id="zoneClic"></div>
+    </div>
+</div>
+<?php endif; ?>
+
+
+<div id="jeuPrincipal" data-premier-chargement="<?= $premierChargement ? '1' : '0' ?>" style="<?= $premierChargement ? 'display:none;' : '' ?>">
 <main>
   <div class="background">
   </div>
 
-
   <div class="middleground">
-    <div id="dialogContainer">
+    <div id="dialogContainer" data-premier-chargement="<?= $premierChargement ? '1' : '0' ?>">
       <div id="dialogList"></div>
     </div>
     <div id="upgradesBtns">
