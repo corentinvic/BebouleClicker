@@ -1250,8 +1250,51 @@ class SuccessTracker {
     this.showSuccessNotification(name);
   }
 
+}
+
+
+// ############## Easter eggs #####################
+(function(){
+    const sequence = [
+      "ArrowUp","ArrowUp",
+      "ArrowDown","ArrowDown",
+      "ArrowLeft","ArrowRight",
+      "ArrowLeft","ArrowRight",
+      "b","a","Enter"
+    ];
+    let idx = 0;
+  
+    function profilModalVisible() {
+      const modal = document.getElementById('profilModal');
+      if (!modal) return false;
+      return window.getComputedStyle(modal).display !== 'none';
+    }
+  
+    function resetIndex() { idx = 0; }
+  
+    window.addEventListener('keydown', (e) => {
+      if (!profilModalVisible()) { resetIndex(); return; }
+  
+      const key = e.key;
+      if (key === sequence[idx]) {
+        idx++;
+        if (idx === sequence.length) {
+          idx = 0;
+          onKonami(); // <- à remplir par toi
+        }
+      } else {
+        idx = (key === sequence[0]) ? 1 : 0;
+      }
+    }, false);
+  
+    // fonction vide à remplacer par ton comportement
+    window.onKonami = function() {
+      localStorage.setItem("douze", "konami");
+    };
+  })();
+  
   // Afficher une notification
-  showSuccessNotification(name) {
+  function showSuccessNotification(name) {
     const notification = document.createElement("div");
     notification.className = "success-notification";
     notification.innerHTML = `
@@ -1262,7 +1305,6 @@ class SuccessTracker {
 
     setTimeout(() => notification.remove(), 3000);
   }
-}
 
 // Utilisation
 const tracker = new SuccessTracker();
