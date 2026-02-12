@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return ressources;
   }
 
-  // ✅ CHARGER LES UPGRADES DEPUIS LA BDD AU DÉMARRAGE
+  //  CHARGER LES UPGRADES DEPUIS LA BDD AU DÉMARRAGE
   async function loadUpgrades() {
     try {
       const response = await fetch("get-upgrades.php");
