@@ -4,7 +4,6 @@ include "./includes/header.php";
 // Permet de gerer les connexions/creation de compte
 $response = handlePostForm('login', ['mail', 'password']);
 
-
 ?>
 <header>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">

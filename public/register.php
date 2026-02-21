@@ -1,14 +1,13 @@
 <?php
-
 include "./includes/header.php";
+
 //on indique les noms de champs HTML attendus
 $response = handlePostForm('register', ['pseudo', 'mail', 'password']);
-
-if (!empty($response['result']['success'])) {
-    $_SESSION['premierChargementJeu'] = true;
+if (!empty($response['result']) && $response['result']['success']) {
     header("Location: index.php");
     exit();
 }
+
 ?>
 
 <header>

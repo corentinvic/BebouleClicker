@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return ressources;
   }
 
-  //  CHARGER LES UPGRADES DEPUIS LA BDD AU DÉMARRAGE
+  // ✅ CHARGER LES UPGRADES DEPUIS LA BDD AU DÉMARRAGE
   async function loadUpgrades() {
     try {
       const response = await fetch("get-upgrades.php");
@@ -41,6 +41,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadUpgrades();
 
   const ressources = initRessources();
+
+  // Initialiser les compteurs UI
+  document.getElementById("cptPeluches").textContent =
+    "nb peluches : " + (ressources.nbPeluches || 0);
+  document.getElementById("cptNivPrestige").textContent =
+    "niveau Prestige : " + (ressources.prestige || 0);
+  document.getElementById("cptNivMefiance").textContent =
+    "niveau Méfiance : " + (ressources.mefiance || 0);
+
   let counter = ressources.nbPeluches;
 
   let eventUnlocked = false;
@@ -172,21 +181,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     ressources.nbPeluches = value;
     saveRessources(ressources);
 
-    // Mettre à jour counter
     counter = value;
-
     document.getElementById("cptPeluches").textContent =
       "nb peluches : " + value;
 
-    //activer le flag pour ignorer la prochaine synchro
-    ignoreNextSync = true;
+    checkPrestigeGain();
+    checkMefianceGain();
 
-    //désactiver après 1 seconde
+    ignoreNextSync = true;
     setTimeout(() => {
       ignoreNextSync = false;
     }, 1000);
 
-    //si WebSocket est connecté, envoyer au serveur
     if (window.ws && window.ws.readyState === WebSocket.OPEN) {
       window.ws.send(
         JSON.stringify({
@@ -257,6 +263,79 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  function gainPrestige(amount) {
+    const ressources = getRessources();
+    const finalAmount = Math.floor(amount * prestigeMultiplier);
+    const newPrestige = (ressources.prestige || 0) + finalAmount;
+    setNbPrestiges(newPrestige);
+
+    // Animation ou notification visuelle
+    showGainNotification("Prestige", finalAmount);
+  }
+
+  function checkPrestigeGain() {
+    const ressources = getRessources();
+    const peluches = ressources.nbPeluches || 0;
+    const lastPrestigeCheck = parseInt(
+      localStorage.getItem("lastPrestigeCheck") || "0",
+    );
+
+    // Gagner 1 prestige tous les 100 peluches
+    if (Math.floor(peluches / 100) > Math.floor(lastPrestigeCheck / 100)) {
+      const prestigeGained =
+        Math.floor(peluches / 100) - Math.floor(lastPrestigeCheck / 100);
+      gainPrestige(prestigeGained);
+      localStorage.setItem("lastPrestigeCheck", peluches.toString());
+    }
+  }
+
+  function gainMefiance(amount) {
+    const ressources = getRessources();
+    const finalAmount = Math.floor(amount * mefianceMultiplier);
+    const newMefiance = (ressources.mefiance || 0) + finalAmount;
+    setNbMefiances(newMefiance);
+
+    // Animation ou notification visuelle
+    showGainNotification("Méfiance", finalAmount);
+  }
+
+  function checkMefianceGain() {
+    const ressources = getRessources();
+    const peluches = ressources.nbPeluches || 0;
+    const lastMefianceCheck = parseInt(
+      localStorage.getItem("lastMefianceCheck") || "0",
+    );
+
+    if (Math.floor(peluches / 1000) > Math.floor(lastMefianceCheck / 1000)) {
+      const MefianceGained =
+        Math.floor(peluches / 1000) - Math.floor(lastMefianceCheck / 1000);
+      gainMefiance(MefianceGained);
+      localStorage.setItem("lastMefianceCheck", peluches.toString());
+    }
+  }
+
+  function showGainNotification(type, amount) {
+    const notification = document.createElement("div");
+    notification.className = "gain-notification";
+    notification.textContent = `+${amount} ${type}`;
+    notification.style.cssText = `
+        position: fixed;
+        top: 20%;
+        right: 20px;
+        background-color: ${type === "Prestige" ? "#FFD700" : "#8B0000"};
+        color: white;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-size: 20px;
+        font-weight: bold;
+        animation: slideInRight 0.3s ease-out, fadeOut 0.5s ease-in 1.5s forwards;
+        z-index: 10000;
+    `;
+    document.body.appendChild(notification);
+
+    setTimeout(() => notification.remove(), 2000);
+  }
+
   function recomputeMultipliers() {
     clickMultiplier = 1;
     prestigeMultiplier = 1;
@@ -304,6 +383,46 @@ document.addEventListener("DOMContentLoaded", async () => {
     } else {
       console.error(`❌ Amélioration ${id} introuvable`);
     }
+  }
+
+  // 🔄 Remet à 0 les améliorations des types indiqués et sauvegarde en BDD
+  function resetUpgradesByType(types) {
+    const upgrades = JSON.parse(localStorage.getItem("upgrades")) || [];
+    const resetIds = [];
+
+    upgrades.forEach((u) => {
+      if (types.includes(u.Type) && u.Niveau > 0) {
+        u.Niveau = 0;
+        resetIds.push(u.ID_Amelioration);
+      }
+    });
+
+    if (resetIds.length === 0) return;
+
+    localStorage.setItem("upgrades", JSON.stringify(upgrades));
+
+    // Sauvegarder chaque reset en BDD
+    resetIds.forEach((rid) => {
+      fetch("save-upgrade.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ upgrade_id: rid, new_level: 0 }),
+      }).catch((err) => console.error("❌ Erreur reset BDD:", err));
+    });
+
+    // Mettre à jour l'UI si les éléments sont dans le DOM
+    resetIds.forEach((rid) => {
+      const lvlTxt = document.getElementById("upgradeLvl-" + rid);
+      const priceTxt = document.getElementById("price-" + rid);
+      const upgrade = upgrades.find((u) => u.ID_Amelioration === rid);
+      if (lvlTxt) lvlTxt.textContent = 0;
+      if (priceTxt && upgrade) priceTxt.textContent = upgrade.Cout_base;
+    });
+
+    recomputeMultipliers();
+    console.log(
+      `🔄 Reset améliorations [${types.join(", ")}] — ${resetIds.length} remises à 0`,
+    );
   }
 
   function restoreUpgradeLevels() {
@@ -612,13 +731,40 @@ document.addEventListener("DOMContentLoaded", async () => {
               const id = parseInt(btn.dataset.id, 10);
               const lvlTxt = document.getElementById("upgradeLvl-" + id);
 
-              if (!lvlTxt || !baseUpgradesPerClicBtn) return;
+              if (!lvlTxt) return;
 
-              // Récupérer le niveau ACTUEL (depuis le texte affiché, qui vient du localStorage)
+              // Déterminer quel modal est ouvert et quel bouton multiplicateur utiliser
+              let multButton = null;
+              let modalType = null;
+
+              if (
+                document.getElementById("upgradesModal").style.display ===
+                "block"
+              ) {
+                multButton = document.getElementById("baseUpgradesPerClicBtn");
+                modalType = "normal";
+              } else if (
+                document.getElementById("prestigeModal").style.display ===
+                "block"
+              ) {
+                multButton = document.getElementById(
+                  "prestigeUpgradesPerClicBtn",
+                );
+                modalType = "prestige";
+              } else if (
+                document.getElementById("mefianceModal").style.display ===
+                "block"
+              ) {
+                multButton = document.getElementById(
+                  "mefianceUpgradesPerClicBtn",
+                );
+                modalType = "mefiance";
+              }
+
+              if (!multButton) return;
+
               let currentLevel = parseInt(lvlTxt.textContent, 10);
-
-              // Récupérer le multiplicateur
-              let multText = baseUpgradesPerClicBtn.textContent
+              let multText = multButton.textContent
                 .split(":")[1]
                 .replace("x", "")
                 .trim();
@@ -629,7 +775,23 @@ document.addEventListener("DOMContentLoaded", async () => {
 
               if (!upgrade) return;
 
-              const nbPeluches = parseInt(getRessources().nbPeluches, 10) || 0;
+              // Déterminer quelle ressource utiliser selon le type d'amélioration
+              const ressources = getRessources();
+              let currentResource = 0;
+
+              switch (upgrade.Type) {
+                case "normal":
+                  currentResource = parseInt(ressources.nbPeluches, 10) || 0;
+                  break;
+                case "prestige":
+                  currentResource = parseInt(ressources.prestige, 10) || 0;
+                  break;
+                case "mefiance":
+                  currentResource = parseInt(ressources.mefiance, 10) || 0;
+                  break;
+                default:
+                  currentResource = parseInt(ressources.nbPeluches, 10) || 0;
+              }
 
               let quantity = 0;
               let totalCost = 0;
@@ -642,7 +804,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 while (true) {
                   const nextPrice =
                     upgrade.Cout_base + upgrade.Cout_mult * tempLevel;
-                  if (tempCost + nextPrice > nbPeluches) break;
+                  if (tempCost + nextPrice > currentResource) break;
 
                   tempCost += nextPrice;
                   quantity++;
@@ -662,7 +824,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               }
 
               // Vérifier si on peut acheter
-              if (quantity === 0 || nbPeluches < totalCost) {
+              if (quantity === 0 || currentResource < totalCost) {
                 btn.style.backgroundColor = "red";
                 playSound("assets/sounds/pou_nah.mp3");
                 setTimeout(() => (btn.style.backgroundColor = ""), 200);
@@ -671,16 +833,34 @@ document.addEventListener("DOMContentLoaded", async () => {
 
               // Application de l'achat
               const newLevel = currentLevel + quantity;
-              const newPeluches = nbPeluches - totalCost;
+              const newResourceValue = currentResource - totalCost;
 
-              //applyUpgradeEffect(id);
-
-              // ✅ UTILISER upgradeLvlToLocalStorage au lieu de faire manuellement
+              // Sauvegarder le nouveau niveau
               upgradeLvlToLocalStorage(id, newLevel);
+
+              // 🔄 Reset des améliorations inférieures selon le type acheté
+              if (upgrade.Type === "prestige") {
+                // Amélioration prestige → remet les améliorations normales (peluches) à 0
+                resetUpgradesByType(["normal"]);
+              } else if (upgrade.Type === "mefiance") {
+                // Amélioration méfiance → remet les améliorations normales ET prestige à 0
+                resetUpgradesByType(["normal", "prestige"]);
+              }
+
               recomputeMultipliers();
 
-              // Mise à jour des peluches
-              setNbPeluches(newPeluches);
+              // Mettre à jour la bonne ressource
+              switch (upgrade.Type) {
+                case "normal":
+                  setNbPeluches(newResourceValue);
+                  break;
+                case "prestige":
+                  setNbPrestiges(newResourceValue);
+                  break;
+                case "mefiance":
+                  setNbMefiances(newResourceValue);
+                  break;
+              }
 
               // Mise à jour UI
               lvlTxt.textContent = newLevel;
@@ -691,7 +871,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               setTimeout(() => (btn.style.backgroundColor = ""), 200);
 
               // Recalcul des prix
-              const currentMult = baseUpgradesPerClicBtn.textContent
+              const currentMult = multButton.textContent
                 .split(":")[1]
                 .replace("x", "")
                 .trim();
@@ -700,7 +880,9 @@ document.addEventListener("DOMContentLoaded", async () => {
               console.log(
                 `✅ Achat: ${quantity}x amélioration ${id} → niveau ${newLevel}`,
               );
-              console.log(`💰 Coût: ${totalCost} | Reste: ${newPeluches}`);
+              console.log(
+                `💰 Coût: ${totalCost} ${upgrade.Type} | Reste: ${newResourceValue}`,
+              );
 
               btn.blur();
             });
@@ -878,16 +1060,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (eventRunning) return;
     eventRunning = true;
 
-        const gifDiv = document.createElement("div");
-        gifDiv.id = "eventGifJaloux";
-        document.body.appendChild(gifDiv);
+    const gifDiv = document.createElement("div");
+    gifDiv.id = "eventGifJaloux";
+    document.body.appendChild(gifDiv);
 
-        const gif = document.createElement("img");
-        gif.src = "assets/images/Evenement/Thanoux_coming.gif";
-        gif.alt = "gif event";
-        gifDiv.appendChild(gif);
+    const gif = document.createElement("img");
+    gif.src = "assets/images/Evenement/Thanoux_coming.gif";
+    gif.alt = "gif event";
+    gifDiv.appendChild(gif);
 
-        gifDiv.style.display = "flex";
+    gifDiv.style.display = "flex";
 
     const duration = 6000; // 6 secondes avant la pluie de têtes
     setTimeout(() => {
@@ -901,7 +1083,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const eventDuration = 6000; // durée de l'event
     const spawnRate = 300; // intervalle entre les têtes
 
-        const interval = setInterval(spawnHead, spawnRate);
+    const interval = setInterval(spawnHead, spawnRate);
 
     setTimeout(() => {
       clearInterval(interval);
@@ -915,10 +1097,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     head.classList.add("falling-head");
     head.style.left = Math.random() * 90 + "vw"; // position aléatoire de spawn des têtes
 
-        // Vitessee aléatoire pour chaque tête
-        const speed = 2 + Math.random() * 3;
-        head.style.transition = `top ${speed}s linear`;
-        document.body.appendChild(head);
+    // Vitesse aléatoire ()
+    const speed = 2 + Math.random() * 3;
+    head.style.transition = `top ${speed}s linear`;
+    document.body.appendChild(head);
 
     setTimeout(() => {
       head.style.top = "110vh";
@@ -940,8 +1122,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function endEvent() {
-    const needed = 12; // nombre de têtes à cliquer pour bonus
-    if (headsClicked >= needed) activateBonus();
+    const needed = 12;
+    if (headsClicked >= needed) {
+      activateBonus();
+    }
     eventRunning = false;
   }
 
@@ -1250,51 +1434,8 @@ class SuccessTracker {
     this.showSuccessNotification(name);
   }
 
-}
-
-
-// ############## Easter eggs #####################
-(function(){
-    const sequence = [
-      "ArrowUp","ArrowUp",
-      "ArrowDown","ArrowDown",
-      "ArrowLeft","ArrowRight",
-      "ArrowLeft","ArrowRight",
-      "b","a","Enter"
-    ];
-    let idx = 0;
-  
-    function profilModalVisible() {
-      const modal = document.getElementById('profilModal');
-      if (!modal) return false;
-      return window.getComputedStyle(modal).display !== 'none';
-    }
-  
-    function resetIndex() { idx = 0; }
-  
-    window.addEventListener('keydown', (e) => {
-      if (!profilModalVisible()) { resetIndex(); return; }
-  
-      const key = e.key;
-      if (key === sequence[idx]) {
-        idx++;
-        if (idx === sequence.length) {
-          idx = 0;
-          onKonami(); // <- à remplir par toi
-        }
-      } else {
-        idx = (key === sequence[0]) ? 1 : 0;
-      }
-    }, false);
-  
-    // fonction vide à remplacer par ton comportement
-    window.onKonami = function() {
-      localStorage.setItem("douze", "konami");
-    };
-  })();
-  
   // Afficher une notification
-  function showSuccessNotification(name) {
+  showSuccessNotification(name) {
     const notification = document.createElement("div");
     notification.className = "success-notification";
     notification.innerHTML = `
@@ -1305,6 +1446,7 @@ class SuccessTracker {
 
     setTimeout(() => notification.remove(), 3000);
   }
+}
 
 // Utilisation
 const tracker = new SuccessTracker();

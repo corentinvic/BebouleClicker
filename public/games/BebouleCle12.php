@@ -109,6 +109,6 @@
             </div>
         </div>
     </div>
-    <script src="BebouleCle12.js">
+    <script src="BebouleCle12.js"> </script>
 </body>
 </html>

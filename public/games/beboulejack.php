@@ -41,6 +41,6 @@
             <button id="new-game-btn" onclick="newGame()" style="display:none">Nouvelle partie</button>
         </div>
     </div>
-    <script src="beboulejack.js">
+    <script src="beboulejack.js"> </script>
 </body>
 </html>
